@@ -1,0 +1,227 @@
+{
+  "version": "36.0.0",
+  "artifacts": {
+    "MicronautAppStack.assets": {
+      "type": "cdk:asset-manifest",
+      "properties": {
+        "file": "MicronautAppStack.assets.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+      }
+    },
+    "MicronautAppStack": {
+      "type": "aws:cloudformation:stack",
+      "environment": "aws://unknown-account/unknown-region",
+      "properties": {
+        "templateFile": "MicronautAppStack.template.json",
+        "terminationProtection": false,
+        "validateOnSynth": false,
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/7f8e6ba8bc8fb0a40eee51d98d72785e4e240e401d2edf9d6b599c0be5cd3d90.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
+        "additionalDependencies": [
+          "MicronautAppStack.assets"
+        ],
+        "lookupRole": {
+          "arn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-lookup-role-${AWS::AccountId}-${AWS::Region}",
+          "requiresBootstrapStackVersion": 8,
+          "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+        }
+      },
+      "dependencies": [
+        "MicronautAppStack.assets"
+      ],
+      "metadata": {
+        "/MicronautAppStack/micronaut-function": [
+          {
+            "type": "aws:cdk:warning",
+            "data": "SnapStart only support published Lambda versions. Ignore if function already have published versions [ack: @aws-cdk/aws-lambda:snapStartRequirePublish]",
+            "trace": [
+              "Annotations.addMessage (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-CwDKiu/node_modules/aws-cdk-lib/core/lib/annotations.js:1:1608)",
+              "Annotations.addWarningV2 (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-CwDKiu/node_modules/aws-cdk-lib/core/lib/annotations.js:1:825)",
+              "Function.configureSnapStart (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-CwDKiu/node_modules/aws-cdk-lib/aws-lambda/lib/function.js:1:24342)",
+              "new Function (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-CwDKiu/node_modules/aws-cdk-lib/aws-lambda/lib/function.js:1:13050)",
+              "Kernel._Kernel_create (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime5886018787226554452/lib/program.js:9127:25)",
+              "Kernel.create (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime5886018787226554452/lib/program.js:8798:93)",
+              "KernelHost.processRequest (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime5886018787226554452/lib/program.js:10715:36)",
+              "KernelHost.run (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime5886018787226554452/lib/program.js:10675:22)",
+              "Immediate._onImmediate (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime5886018787226554452/lib/program.js:10676:46)",
+              "process.processImmediate (node:internal/timers:478:21)"
+            ]
+          }
+        ],
+        "/MicronautAppStack/micronaut-function/ServiceRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionServiceRole926B30A6"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function/ServiceRole/DefaultPolicy/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionServiceRoleDefaultPolicy79AEAF70"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunction1B56B9AC"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function/LogRetention/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionLogRetention242EFD26"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function/CurrentVersion/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionCurrentVersion1EDE29D83dc6fe8aede3d4bc341def6a6722f8e8"
+          }
+        ],
+        "/MicronautAppStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+          }
+        ],
+        "/MicronautAppStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/DefaultPolicy/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB"
+          }
+        ],
+        "/MicronautAppStack/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A"
+          }
+        ],
+        "/MicronautAppStack/ProdAlias/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ProdAlias90891B14"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapi5E6421B5"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/CloudWatchRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiCloudWatchRole4F523808"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Account": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiAccountE7DE926E"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Deployment/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiDeployment492626C2db04ca122650744fe6e4b1949dde18f0"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/DeploymentStage.prod/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiDeploymentStageprod2C5E442B"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Endpoint": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiEndpointC1D6355A"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/{proxy+}/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiproxy865133C3"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/{proxy+}/ANY/ApiPermission.MicronautAppStackmicronautfunctionapi04E97353.ANY..{proxy+}": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiproxyANYApiPermissionMicronautAppStackmicronautfunctionapi04E97353ANYproxy471D58DB"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/{proxy+}/ANY/ApiPermission.Test.MicronautAppStackmicronautfunctionapi04E97353.ANY..{proxy+}": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiproxyANYApiPermissionTestMicronautAppStackmicronautfunctionapi04E97353ANYproxyE9AB55E9"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/{proxy+}/ANY/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiproxyANYEB276BDF"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/ANY/ApiPermission.MicronautAppStackmicronautfunctionapi04E97353.ANY..": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiANYApiPermissionMicronautAppStackmicronautfunctionapi04E97353ANYBC77ECCE"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/ANY/ApiPermission.Test.MicronautAppStackmicronautfunctionapi04E97353.ANY..": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiANYApiPermissionTestMicronautAppStackmicronautfunctionapi04E97353ANY9963C7F4"
+          }
+        ],
+        "/MicronautAppStack/micronaut-function-api/Default/ANY/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "micronautfunctionapiANY43C2E450"
+          }
+        ],
+        "/MicronautAppStack/MnTestApiUrl": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "MnTestApiUrl"
+          }
+        ],
+        "/MicronautAppStack/CDKMetadata/Default": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CDKMetadata"
+          }
+        ],
+        "/MicronautAppStack/CDKMetadata/Condition": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CDKMetadataAvailable"
+          }
+        ],
+        "/MicronautAppStack/BootstrapVersion": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BootstrapVersion"
+          }
+        ],
+        "/MicronautAppStack/CheckBootstrapVersion": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CheckBootstrapVersion"
+          }
+        ]
+      },
+      "displayName": "MicronautAppStack"
+    },
+    "Tree": {
+      "type": "cdk:tree",
+      "properties": {
+        "file": "tree.json"
+      }
+    }
+  }
+}

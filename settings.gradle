@@ -1,0 +1,6 @@
+
+
+rootProject.name="serveless-unsubscribe-lambda"
+
+include("app")
+include("infra")
