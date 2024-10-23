@@ -4,3 +4,6 @@ rootProject.name="serveless-unsubscribe-lambda"
 
 include("app")
 include("infra")
+include("google-api")
+include("markerting-api")
+include("functional-test")

@@ -1,0 +1,13 @@
+{
+  "name": "Unsubscribe Mail - HTTP200",
+  "request": {
+    "method": "POST",
+    "urlPattern": "/unsubsribeApi"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=UTF-8"
+    }
+  }
+}

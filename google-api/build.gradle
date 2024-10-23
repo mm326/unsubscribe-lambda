@@ -1,0 +1,42 @@
+plugins {
+    id 'java'
+}
+
+apply plugin: 'application'
+
+
+dependencies {
+    implementation 'org.wiremock:wiremock-standalone:3.3.1'
+}
+
+jar {
+    manifest {
+        attributes(
+                'Main-Class': 'wiremock.Run'
+        )
+    }
+}
+
+mainClassName = 'wiremock.Run'
+
+
+test {
+    useJUnitPlatform()
+}
+
+repositories {
+    mavenCentral()
+}
+
+
+run {
+    maxHeapSize = "248M"
+    mainClassName = 'wiremock.Run'
+    args = [
+            "--verbose",
+            "--port", "9090",
+            "--container-threads", "20",
+            "--jetty-acceptor-threads", "4",
+            "--root-dir=functional"
+    ]
+}

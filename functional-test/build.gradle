@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+
+    implementation 'io.cucumber:cucumber-java8:7.13.0'
+    implementation 'io.cucumber:cucumber-java:7.13.0'
+    implementation 'io.cucumber:cucumber-junit:7.13.0'
+    implementation 'io.cucumber:cucumber-testng:7.20.1'
+    implementation 'org.assertj:assertj-core:3.6.1'
+    implementation 'io.rest-assured:rest-assured:5.5.0'
+    implementation 'org.apache.httpcomponents.client5:httpclient5:5.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.0'
+
+
+}
+
+
+task ft(type: JavaExec) {
+    group = 'Verification'
+
+    mainClass.set('io.cucumber.core.cli.Main') // Using the new property method
+    classpath = sourceSets.test.runtimeClasspath
+    args = ['--plugin', "json:build/cucumber-reports/ft.json",
+            '--plugin', 'junit:build/cucumber-reports/junit-test-report-local.xml',
+            '--plugin', 'pretty',
+            '--plugin', 'html:build/cucumber-reports/cucumber-html-reports-local',
+            '--glue', "functional.test",
+            '--tags', 'not @wip',
+            '--threads', '1',
+            'src/main/resources/features'
+    ]
+}

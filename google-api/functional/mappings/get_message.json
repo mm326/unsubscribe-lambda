@@ -1,0 +1,14 @@
+{
+  "name": "List Mail - HTTP200",
+  "request": {
+    "method": "GET",
+    "urlPattern": "/gmail/v1/users/me/messages/.+"
+  },
+  "response": {
+    "status": 200,
+    "body": "{\n                 \"id\": \"1925f744623bf3dc\",\n                 \"threadId\": \"1925f744623bf3dc\",\n                 \"labelIds\": [\n                     \"UNREAD\",\n                     \"CATEGORY_UPDATES\"\n                 ],\n                 \"snippet\": \"snippet\",\n                 \"payload\": {\n                     \"partId\": \"partId\",\n                     \"mimeType\": \"text/html\",\n                     \"filename\": \"filename\",\n                     \"headers\": [\n                         {\n                             \"name\": \"List-Unsubscribe\",\n                             \"value\": \"http://localhost:9091/unsubsribeApi\"\n                         },\n                         {\n                             \"name\": \"d1\",\n                             \"value\": \"v1\"\n                         }\n                     ],\n                     \"body\": {\n                         \"size\": 7553,\n                         \"data\": \"data\"\n                     }\n                 },\n                 \"sizeEstimate\": 12957,\n                 \"historyId\": \"6730263\",\n                 \"internalDate\": \"1728178308000\"\n             }",
+    "headers": {
+      "Content-Type": "application/json; charset=UTF-8"
+    }
+  }
+}
