@@ -12,6 +12,7 @@ repositories {
 }
 
 dependencies {
+    implementation("io.micronaut:micronaut-http-client-jdk")
     annotationProcessor("io.micronaut:micronaut-http-validation")
     annotationProcessor("io.micronaut.serde:micronaut-serde-processor")
     implementation("io.micronaut.aws:micronaut-aws-apigateway")
