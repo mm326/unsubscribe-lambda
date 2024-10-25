@@ -25,7 +25,7 @@ class UnsubscribeControllerTest {
 
     @Test
     public void testUnsubscribeDeleteAPI() {
-        HttpRequest<?> request = HttpRequest.DELETE("unsubscribe/123");
+        HttpRequest<?> request = HttpRequest.DELETE("/unsubscribe?url=http://localhost:8080/unsubscribe");
         HttpResponse<Void> response = client.toBlocking().exchange(request);
 
         assertNotNull(response);

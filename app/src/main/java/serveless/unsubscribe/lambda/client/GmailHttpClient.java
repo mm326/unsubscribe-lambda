@@ -9,27 +9,35 @@ import io.micronaut.http.client.annotation.Client;
 import io.micronaut.core.type.Argument;
 import org.reactivestreams.Publisher;
 import serveless.unsubscribe.lambda.config.GmailConfig;
+import serveless.unsubscribe.lambda.dto.Message;
 import serveless.unsubscribe.lambda.dto.MessageList;
 
 import java.net.URI;
 
 @Singleton
-class GmailHttpClient {
+public class GmailHttpClient {
 
     private final HttpClient httpClient;
-    private final URI uri;
 
-    public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient, GmailConfig configuration, HttpClient httpClient1) {
-        this.httpClient = httpClient1;
-        this.uri = UriBuilder.of("/repos")
-                .path("/gmail/v1/users/me/messages")
-                .build();
+    public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient, GmailConfig configuration) {
+        this.httpClient = httpClient;
     }
 
-    Publisher<MessageList> fetchMessages(String token) {
+    public Publisher<MessageList> fetchMessages(String token) {
+        URI uri = UriBuilder.of("/gmail/v1/users/me/messages")
+                .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
         return httpClient.retrieve(req, Argument.of(MessageList.class));
+    }
+
+    public Publisher<Message> fetchMessage(String id, String token) {
+        URI uri = UriBuilder.of("/gmail/v1/users/me/messages")
+                .path(id)
+                .build();
+        HttpRequest<?> req = HttpRequest.GET(uri)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        return httpClient.retrieve(req, Argument.of(Message.class));
     }
 }
 
