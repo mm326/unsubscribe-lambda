@@ -1,8 +1,11 @@
 package serveless.unsubscribe.lambda.dto;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.util.List;
 import java.util.Objects;
 
+@Serdeable
 public class MailList {
 
     private List<MessageList> messages;

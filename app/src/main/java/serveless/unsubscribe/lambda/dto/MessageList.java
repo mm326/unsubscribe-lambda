@@ -12,4 +12,5 @@ public record MessageList(String id, String threadId) {
                 ", threadId='" + threadId + '\'' +
                 '}';
     }
+
 }

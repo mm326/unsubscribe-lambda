@@ -1,37 +1,78 @@
 package serveless.unsubscribe.lambda.dto;
 
+import io.micronaut.serde.annotation.Serdeable;
+
 import java.util.List;
 import java.util.Objects;
 
-public class Payload {
+@Serdeable
+class Payload {
     private String partId;
     private String mimeType;
     private String filename;
     private List<Header> headers;
     private Body body;
+    private List<Part> parts;
 
-    public Payload(String partId, String mimeType, String filename, List<Header> headers, Body body) {
+    // Getters and Setters
+    public String getPartId() {
+        return partId;
+    }
+
+    public void setPartId(String partId) {
         this.partId = partId;
+    }
+
+    public String getMimeType() {
+        return mimeType;
+    }
+
+    public void setMimeType(String mimeType) {
         this.mimeType = mimeType;
+    }
+
+    public String getFilename() {
+        return filename;
+    }
+
+    public void setFilename(String filename) {
         this.filename = filename;
+    }
+
+    public List<Header> getHeaders() {
+        return headers;
+    }
+
+    public void setHeaders(List<Header> headers) {
         this.headers = headers;
+    }
+
+    public Body getBody() {
+        return body;
+    }
+
+    public void setBody(Body body) {
         this.body = body;
     }
 
-    public Payload() {}
+    public List<Part> getParts() {
+        return parts;
+    }
+
+    public void setParts(List<Part> parts) {
+        this.parts = parts;
+    }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (!(o instanceof Payload payload)) return false;
+        return Objects.equals(partId, payload.partId) && Objects.equals(mimeType, payload.mimeType) && Objects.equals(filename, payload.filename) && Objects.equals(headers, payload.headers) && Objects.equals(body, payload.body) && Objects.equals(parts, payload.parts);
+    }
 
-        Payload payload = (Payload) o;
-
-        if (!Objects.equals(partId, payload.partId)) return false;
-        if (!Objects.equals(mimeType, payload.mimeType)) return false;
-        if (!Objects.equals(filename, payload.filename)) return false;
-        if (!Objects.equals(headers, payload.headers)) return false;
-        return Objects.equals(body, payload.body);
+    @Override
+    public int hashCode() {
+        return Objects.hash(partId, mimeType, filename, headers, body, parts);
     }
 
     @Override
@@ -42,31 +83,7 @@ public class Payload {
                 ", filename='" + filename + '\'' +
                 ", headers=" + headers +
                 ", body=" + body +
+                ", parts=" + parts +
                 '}';
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(partId, mimeType, filename, headers, body);
-    }
-
-    public String getPartId() {
-        return partId;
-    }
-
-    public String getMimeType() {
-        return mimeType;
-    }
-
-    public String getFilename() {
-        return filename;
-    }
-
-    public List<Header> getHeaders() {
-        return headers;
-    }
-
-    public Body getBody() {
-        return body;
     }
 }

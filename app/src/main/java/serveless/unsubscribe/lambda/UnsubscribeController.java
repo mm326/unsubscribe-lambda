@@ -1,40 +1,48 @@
 package serveless.unsubscribe.lambda;
 
+import io.micronaut.http.HttpHeaders;
 import io.micronaut.http.HttpStatus;
 import io.micronaut.http.annotation.*;
 import org.reactivestreams.Publisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
+import serveless.unsubscribe.lambda.client.MarketingHttpClient;
+import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
-import serveless.unsubscribe.lambda.dto.MessageList;
-import serveless.unsubscribe.lambda.service.UnsubscribeService;
 
 @Controller("/unsubscribe")
 public class UnsubscribeController {
 
-    private final GmailHttpClient gmailHttpClient;
-    private final UnsubscribeService unsubscribeService;
+    private static Logger logger = LoggerFactory.getLogger(UnsubscribeController.class);
 
-    public UnsubscribeController(GmailHttpClient gmailHttpClient, UnsubscribeService unsubscribeService) {
+    private final GmailHttpClient gmailHttpClient;
+    private final MarketingHttpClient marketingHttpClient;
+
+    public UnsubscribeController(GmailHttpClient gmailHttpClient, MarketingHttpClient marketingHttpClient) {
         this.gmailHttpClient = gmailHttpClient;
-        this.unsubscribeService = unsubscribeService;
+        this.marketingHttpClient = marketingHttpClient;
     }
 
     @Delete
     @Status(HttpStatus.NO_CONTENT)
-    public void unsubscribe(@QueryValue("url") String url) {
-        unsubscribeService.unsubscribe(url);
+    public String unsubscribe(@QueryValue("url") String url) {
+       logger.info("making request for unsubscribe API for url {}", url);
+       return marketingHttpClient.unsubscribe(url);
     }
 
     @Get
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<MessageList> getMessages() {
-        return gmailHttpClient.fetchMessages("");
+    public Publisher<MailList> getMessages(HttpHeaders headers) {
+        logger.info("making request for list API");
+        return gmailHttpClient.fetchMessages(headers.get("Authorization"));
     }
 
     @Get("/{id}")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Message> getMessage(String id) {
-        return gmailHttpClient.fetchMessage(id, "");
+    public Publisher<Message> getMessage(String id, HttpHeaders headers) {
+        logger.info("making request for message API for id {}", id);
+        return gmailHttpClient.fetchMessage(id, headers.get("Authorization"));
     }
 
 }
