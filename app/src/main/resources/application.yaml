@@ -1,0 +1,20 @@
+#Wed Oct 23 17:57:13 BST 2024
+micronaut:
+  application:
+    name: serveless-unsubscribe-lambda
+    server:
+      cors:
+        enabled: true
+        configurations:
+          web:
+            allowed-methods:
+              - POST
+              - DELETE
+              - OPTIONS
+              - GET
+          ui:
+            allowed-origins:
+              - http://127.0.0.1:3000
+
+gmail:
+  url: https://gmail.googleapis.com
