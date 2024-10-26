@@ -150,7 +150,7 @@
                       "s3Bucket": {
                         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
                       },
-                      "s3Key": "165b647439171f40a7da755288bdaf81a2f599743b715d66bf5c38f7ff8c4ad2.jar"
+                      "s3Key": "7a8e1cc4913b9db5785034cfc5fff43ebc76af06f71a9d0977dd55c09e8f4b3e.jar"
                     },
                     "handler": "io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction",
                     "memorySize": 2048,
@@ -376,13 +376,13 @@
               "version": "10.4.2"
             }
           },
-          "ProdAlias": {
-            "id": "ProdAlias",
-            "path": "UnsubscribeLambdaDev/ProdAlias",
+          "DevAlias": {
+            "id": "DevAlias",
+            "path": "UnsubscribeLambdaDev/DevAlias",
             "children": {
               "Resource": {
                 "id": "Resource",
-                "path": "UnsubscribeLambdaDev/ProdAlias/Resource",
+                "path": "UnsubscribeLambdaDev/DevAlias/Resource",
                 "attributes": {
                   "aws:cdk:cloudformation:type": "AWS::Lambda::Alias",
                   "aws:cdk:cloudformation:props": {
@@ -391,11 +391,11 @@
                     },
                     "functionVersion": {
                       "Fn::GetAtt": [
-                        "micronautfunctionCurrentVersion1EDE29D8e7ff5785109a4f447ef638fddc30cf69",
+                        "micronautfunctionCurrentVersion1EDE29D895173b5fca4a10e60f565c81b95e662b",
                         "Version"
                       ]
                     },
-                    "name": "Prod"
+                    "name": "Dev"
                   }
                 },
                 "constructInfo": {
@@ -405,7 +405,7 @@
               },
               "ScalingRole": {
                 "id": "ScalingRole",
-                "path": "UnsubscribeLambdaDev/ProdAlias/ScalingRole",
+                "path": "UnsubscribeLambdaDev/DevAlias/ScalingRole",
                 "constructInfo": {
                   "fqn": "aws-cdk-lib.Resource",
                   "version": "2.129.0"
@@ -417,17 +417,17 @@
               "version": "2.129.0"
             }
           },
-          "micronaut-function-api": {
-            "id": "micronaut-function-api",
-            "path": "UnsubscribeLambdaDev/micronaut-function-api",
+          "unsubscribe-function-api": {
+            "id": "unsubscribe-function-api",
+            "path": "UnsubscribeLambdaDev/unsubscribe-function-api",
             "children": {
               "Resource": {
                 "id": "Resource",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/Resource",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Resource",
                 "attributes": {
                   "aws:cdk:cloudformation:type": "AWS::ApiGateway::RestApi",
                   "aws:cdk:cloudformation:props": {
-                    "name": "micronaut-function-api"
+                    "name": "unsubscribe-function-api"
                   }
                 },
                 "constructInfo": {
@@ -437,11 +437,11 @@
               },
               "CloudWatchRole": {
                 "id": "CloudWatchRole",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/CloudWatchRole",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/CloudWatchRole",
                 "children": {
                   "ImportCloudWatchRole": {
                     "id": "ImportCloudWatchRole",
-                    "path": "UnsubscribeLambdaDev/micronaut-function-api/CloudWatchRole/ImportCloudWatchRole",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/CloudWatchRole/ImportCloudWatchRole",
                     "constructInfo": {
                       "fqn": "aws-cdk-lib.Resource",
                       "version": "2.129.0"
@@ -449,7 +449,7 @@
                   },
                   "Resource": {
                     "id": "Resource",
-                    "path": "UnsubscribeLambdaDev/micronaut-function-api/CloudWatchRole/Resource",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/CloudWatchRole/Resource",
                     "attributes": {
                       "aws:cdk:cloudformation:type": "AWS::IAM::Role",
                       "aws:cdk:cloudformation:props": {
@@ -494,13 +494,13 @@
               },
               "Account": {
                 "id": "Account",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/Account",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Account",
                 "attributes": {
                   "aws:cdk:cloudformation:type": "AWS::ApiGateway::Account",
                   "aws:cdk:cloudformation:props": {
                     "cloudWatchRoleArn": {
                       "Fn::GetAtt": [
-                        "micronautfunctionapiCloudWatchRole4F523808",
+                        "unsubscribefunctionapiCloudWatchRole1998F14B",
                         "Arn"
                       ]
                     }
@@ -513,17 +513,17 @@
               },
               "Deployment": {
                 "id": "Deployment",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/Deployment",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Deployment",
                 "children": {
                   "Resource": {
                     "id": "Resource",
-                    "path": "UnsubscribeLambdaDev/micronaut-function-api/Deployment/Resource",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Deployment/Resource",
                     "attributes": {
                       "aws:cdk:cloudformation:type": "AWS::ApiGateway::Deployment",
                       "aws:cdk:cloudformation:props": {
                         "description": "Automatically created by the RestApi construct",
                         "restApiId": {
-                          "Ref": "micronautfunctionapi5E6421B5"
+                          "Ref": "unsubscribefunctionapi8188A8E2"
                         }
                       }
                     },
@@ -540,19 +540,19 @@
               },
               "DeploymentStage.prod": {
                 "id": "DeploymentStage.prod",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/DeploymentStage.prod",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/DeploymentStage.prod",
                 "children": {
                   "Resource": {
                     "id": "Resource",
-                    "path": "UnsubscribeLambdaDev/micronaut-function-api/DeploymentStage.prod/Resource",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/DeploymentStage.prod/Resource",
                     "attributes": {
                       "aws:cdk:cloudformation:type": "AWS::ApiGateway::Stage",
                       "aws:cdk:cloudformation:props": {
                         "deploymentId": {
-                          "Ref": "micronautfunctionapiDeployment492626C2fa530809633d0fc1b7dc73fcb413acd3"
+                          "Ref": "unsubscribefunctionapiDeployment4ECC40C84f37ec0258f3c41fb6262018d73a9673"
                         },
                         "restApiId": {
-                          "Ref": "micronautfunctionapi5E6421B5"
+                          "Ref": "unsubscribefunctionapi8188A8E2"
                         },
                         "stageName": "prod"
                       }
@@ -570,7 +570,7 @@
               },
               "Endpoint": {
                 "id": "Endpoint",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/Endpoint",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Endpoint",
                 "constructInfo": {
                   "fqn": "aws-cdk-lib.CfnOutput",
                   "version": "2.129.0"
@@ -578,27 +578,94 @@
               },
               "Default": {
                 "id": "Default",
-                "path": "UnsubscribeLambdaDev/micronaut-function-api/Default",
+                "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default",
                 "children": {
-                  "{proxy+}": {
-                    "id": "{proxy+}",
-                    "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/{proxy+}",
+                  "OPTIONS": {
+                    "id": "OPTIONS",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/OPTIONS",
                     "children": {
                       "Resource": {
                         "id": "Resource",
-                        "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/{proxy+}/Resource",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/OPTIONS/Resource",
+                        "attributes": {
+                          "aws:cdk:cloudformation:type": "AWS::ApiGateway::Method",
+                          "aws:cdk:cloudformation:props": {
+                            "apiKeyRequired": false,
+                            "authorizationType": "NONE",
+                            "httpMethod": "OPTIONS",
+                            "integration": {
+                              "type": "MOCK",
+                              "requestTemplates": {
+                                "application/json": "{ statusCode: 200 }"
+                              },
+                              "integrationResponses": [
+                                {
+                                  "statusCode": "204",
+                                  "responseParameters": {
+                                    "method.response.header.Access-Control-Allow-Headers": "'*'",
+                                    "method.response.header.Access-Control-Allow-Origin": "'http://localhost:3000'",
+                                    "method.response.header.Vary": "'Origin'",
+                                    "method.response.header.Access-Control-Allow-Methods": "'*'",
+                                    "method.response.header.Access-Control-Allow-Credentials": "'true'",
+                                    "method.response.header.Access-Control-Expose-Headers": "'*'"
+                                  }
+                                }
+                              ]
+                            },
+                            "methodResponses": [
+                              {
+                                "statusCode": "204",
+                                "responseParameters": {
+                                  "method.response.header.Access-Control-Allow-Headers": true,
+                                  "method.response.header.Access-Control-Allow-Origin": true,
+                                  "method.response.header.Vary": true,
+                                  "method.response.header.Access-Control-Allow-Methods": true,
+                                  "method.response.header.Access-Control-Allow-Credentials": true,
+                                  "method.response.header.Access-Control-Expose-Headers": true
+                                }
+                              }
+                            ],
+                            "resourceId": {
+                              "Fn::GetAtt": [
+                                "unsubscribefunctionapi8188A8E2",
+                                "RootResourceId"
+                              ]
+                            },
+                            "restApiId": {
+                              "Ref": "unsubscribefunctionapi8188A8E2"
+                            }
+                          }
+                        },
+                        "constructInfo": {
+                          "fqn": "aws-cdk-lib.aws_apigateway.CfnMethod",
+                          "version": "2.129.0"
+                        }
+                      }
+                    },
+                    "constructInfo": {
+                      "fqn": "aws-cdk-lib.aws_apigateway.Method",
+                      "version": "2.129.0"
+                    }
+                  },
+                  "{proxy+}": {
+                    "id": "{proxy+}",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}",
+                    "children": {
+                      "Resource": {
+                        "id": "Resource",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/Resource",
                         "attributes": {
                           "aws:cdk:cloudformation:type": "AWS::ApiGateway::Resource",
                           "aws:cdk:cloudformation:props": {
                             "parentId": {
                               "Fn::GetAtt": [
-                                "micronautfunctionapi5E6421B5",
+                                "unsubscribefunctionapi8188A8E2",
                                 "RootResourceId"
                               ]
                             },
                             "pathPart": "{proxy+}",
                             "restApiId": {
-                              "Ref": "micronautfunctionapi5E6421B5"
+                              "Ref": "unsubscribefunctionapi8188A8E2"
                             }
                           }
                         },
@@ -607,19 +674,83 @@
                           "version": "2.129.0"
                         }
                       },
+                      "OPTIONS": {
+                        "id": "OPTIONS",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/OPTIONS",
+                        "children": {
+                          "Resource": {
+                            "id": "Resource",
+                            "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/OPTIONS/Resource",
+                            "attributes": {
+                              "aws:cdk:cloudformation:type": "AWS::ApiGateway::Method",
+                              "aws:cdk:cloudformation:props": {
+                                "apiKeyRequired": false,
+                                "authorizationType": "NONE",
+                                "httpMethod": "OPTIONS",
+                                "integration": {
+                                  "type": "MOCK",
+                                  "requestTemplates": {
+                                    "application/json": "{ statusCode: 200 }"
+                                  },
+                                  "integrationResponses": [
+                                    {
+                                      "statusCode": "204",
+                                      "responseParameters": {
+                                        "method.response.header.Access-Control-Allow-Headers": "'*'",
+                                        "method.response.header.Access-Control-Allow-Origin": "'http://localhost:3000'",
+                                        "method.response.header.Vary": "'Origin'",
+                                        "method.response.header.Access-Control-Allow-Methods": "'*'",
+                                        "method.response.header.Access-Control-Allow-Credentials": "'true'",
+                                        "method.response.header.Access-Control-Expose-Headers": "'*'"
+                                      }
+                                    }
+                                  ]
+                                },
+                                "methodResponses": [
+                                  {
+                                    "statusCode": "204",
+                                    "responseParameters": {
+                                      "method.response.header.Access-Control-Allow-Headers": true,
+                                      "method.response.header.Access-Control-Allow-Origin": true,
+                                      "method.response.header.Vary": true,
+                                      "method.response.header.Access-Control-Allow-Methods": true,
+                                      "method.response.header.Access-Control-Allow-Credentials": true,
+                                      "method.response.header.Access-Control-Expose-Headers": true
+                                    }
+                                  }
+                                ],
+                                "resourceId": {
+                                  "Ref": "unsubscribefunctionapiproxyF722876D"
+                                },
+                                "restApiId": {
+                                  "Ref": "unsubscribefunctionapi8188A8E2"
+                                }
+                              }
+                            },
+                            "constructInfo": {
+                              "fqn": "aws-cdk-lib.aws_apigateway.CfnMethod",
+                              "version": "2.129.0"
+                            }
+                          }
+                        },
+                        "constructInfo": {
+                          "fqn": "aws-cdk-lib.aws_apigateway.Method",
+                          "version": "2.129.0"
+                        }
+                      },
                       "ANY": {
                         "id": "ANY",
-                        "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/{proxy+}/ANY",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/ANY",
                         "children": {
-                          "ApiPermission.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..{proxy+}": {
-                            "id": "ApiPermission.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..{proxy+}",
-                            "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/{proxy+}/ANY/ApiPermission.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..{proxy+}",
+                          "ApiPermission.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..{proxy+}": {
+                            "id": "ApiPermission.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..{proxy+}",
+                            "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/ANY/ApiPermission.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..{proxy+}",
                             "attributes": {
                               "aws:cdk:cloudformation:type": "AWS::Lambda::Permission",
                               "aws:cdk:cloudformation:props": {
                                 "action": "lambda:InvokeFunction",
                                 "functionName": {
-                                  "Ref": "ProdAlias90891B14"
+                                  "Ref": "DevAliasA649CF9A"
                                 },
                                 "principal": "apigateway.amazonaws.com",
                                 "sourceArn": {
@@ -640,11 +771,11 @@
                                       },
                                       ":",
                                       {
-                                        "Ref": "micronautfunctionapi5E6421B5"
+                                        "Ref": "unsubscribefunctionapi8188A8E2"
                                       },
                                       "/",
                                       {
-                                        "Ref": "micronautfunctionapiDeploymentStageprod2C5E442B"
+                                        "Ref": "unsubscribefunctionapiDeploymentStageprodD3BC8DC3"
                                       },
                                       "/*/*"
                                     ]
@@ -657,15 +788,15 @@
                               "version": "2.129.0"
                             }
                           },
-                          "ApiPermission.Test.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..{proxy+}": {
-                            "id": "ApiPermission.Test.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..{proxy+}",
-                            "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/{proxy+}/ANY/ApiPermission.Test.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..{proxy+}",
+                          "ApiPermission.Test.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..{proxy+}": {
+                            "id": "ApiPermission.Test.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..{proxy+}",
+                            "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/ANY/ApiPermission.Test.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..{proxy+}",
                             "attributes": {
                               "aws:cdk:cloudformation:type": "AWS::Lambda::Permission",
                               "aws:cdk:cloudformation:props": {
                                 "action": "lambda:InvokeFunction",
                                 "functionName": {
-                                  "Ref": "ProdAlias90891B14"
+                                  "Ref": "DevAliasA649CF9A"
                                 },
                                 "principal": "apigateway.amazonaws.com",
                                 "sourceArn": {
@@ -686,7 +817,7 @@
                                       },
                                       ":",
                                       {
-                                        "Ref": "micronautfunctionapi5E6421B5"
+                                        "Ref": "unsubscribefunctionapi8188A8E2"
                                       },
                                       "/test-invoke-stage/*/*"
                                     ]
@@ -701,7 +832,7 @@
                           },
                           "Resource": {
                             "id": "Resource",
-                            "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/{proxy+}/ANY/Resource",
+                            "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/{proxy+}/ANY/Resource",
                             "attributes": {
                               "aws:cdk:cloudformation:type": "AWS::ApiGateway::Method",
                               "aws:cdk:cloudformation:props": {
@@ -723,7 +854,7 @@
                                         },
                                         ":lambda:path/2015-03-31/functions/",
                                         {
-                                          "Ref": "ProdAlias90891B14"
+                                          "Ref": "DevAliasA649CF9A"
                                         },
                                         "/invocations"
                                       ]
@@ -732,10 +863,10 @@
                                   "integrationHttpMethod": "POST"
                                 },
                                 "resourceId": {
-                                  "Ref": "micronautfunctionapiproxy865133C3"
+                                  "Ref": "unsubscribefunctionapiproxyF722876D"
                                 },
                                 "restApiId": {
-                                  "Ref": "micronautfunctionapi5E6421B5"
+                                  "Ref": "unsubscribefunctionapi8188A8E2"
                                 }
                               }
                             },
@@ -758,17 +889,17 @@
                   },
                   "ANY": {
                     "id": "ANY",
-                    "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/ANY",
+                    "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/ANY",
                     "children": {
-                      "ApiPermission.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..": {
-                        "id": "ApiPermission.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..",
-                        "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/ANY/ApiPermission.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..",
+                      "ApiPermission.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..": {
+                        "id": "ApiPermission.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/ANY/ApiPermission.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..",
                         "attributes": {
                           "aws:cdk:cloudformation:type": "AWS::Lambda::Permission",
                           "aws:cdk:cloudformation:props": {
                             "action": "lambda:InvokeFunction",
                             "functionName": {
-                              "Ref": "ProdAlias90891B14"
+                              "Ref": "DevAliasA649CF9A"
                             },
                             "principal": "apigateway.amazonaws.com",
                             "sourceArn": {
@@ -789,11 +920,11 @@
                                   },
                                   ":",
                                   {
-                                    "Ref": "micronautfunctionapi5E6421B5"
+                                    "Ref": "unsubscribefunctionapi8188A8E2"
                                   },
                                   "/",
                                   {
-                                    "Ref": "micronautfunctionapiDeploymentStageprod2C5E442B"
+                                    "Ref": "unsubscribefunctionapiDeploymentStageprodD3BC8DC3"
                                   },
                                   "/*/"
                                 ]
@@ -806,15 +937,15 @@
                           "version": "2.129.0"
                         }
                       },
-                      "ApiPermission.Test.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..": {
-                        "id": "ApiPermission.Test.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..",
-                        "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/ANY/ApiPermission.Test.UnsubscribeLambdaDevmicronautfunctionapiB878F826.ANY..",
+                      "ApiPermission.Test.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..": {
+                        "id": "ApiPermission.Test.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/ANY/ApiPermission.Test.UnsubscribeLambdaDevunsubscribefunctionapi50156072.ANY..",
                         "attributes": {
                           "aws:cdk:cloudformation:type": "AWS::Lambda::Permission",
                           "aws:cdk:cloudformation:props": {
                             "action": "lambda:InvokeFunction",
                             "functionName": {
-                              "Ref": "ProdAlias90891B14"
+                              "Ref": "DevAliasA649CF9A"
                             },
                             "principal": "apigateway.amazonaws.com",
                             "sourceArn": {
@@ -835,7 +966,7 @@
                                   },
                                   ":",
                                   {
-                                    "Ref": "micronautfunctionapi5E6421B5"
+                                    "Ref": "unsubscribefunctionapi8188A8E2"
                                   },
                                   "/test-invoke-stage/*/"
                                 ]
@@ -850,7 +981,7 @@
                       },
                       "Resource": {
                         "id": "Resource",
-                        "path": "UnsubscribeLambdaDev/micronaut-function-api/Default/ANY/Resource",
+                        "path": "UnsubscribeLambdaDev/unsubscribe-function-api/Default/ANY/Resource",
                         "attributes": {
                           "aws:cdk:cloudformation:type": "AWS::ApiGateway::Method",
                           "aws:cdk:cloudformation:props": {
@@ -872,7 +1003,7 @@
                                     },
                                     ":lambda:path/2015-03-31/functions/",
                                     {
-                                      "Ref": "ProdAlias90891B14"
+                                      "Ref": "DevAliasA649CF9A"
                                     },
                                     "/invocations"
                                   ]
@@ -882,12 +1013,12 @@
                             },
                             "resourceId": {
                               "Fn::GetAtt": [
-                                "micronautfunctionapi5E6421B5",
+                                "unsubscribefunctionapi8188A8E2",
                                 "RootResourceId"
                               ]
                             },
                             "restApiId": {
-                              "Ref": "micronautfunctionapi5E6421B5"
+                              "Ref": "unsubscribefunctionapi8188A8E2"
                             }
                           }
                         },

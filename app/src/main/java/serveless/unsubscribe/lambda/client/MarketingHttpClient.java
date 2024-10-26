@@ -22,7 +22,6 @@ public class MarketingHttpClient {
                 .POST(UriBuilder.of(uriString).build(), "List-Unsubscribe=One-Click")
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED);
         int status = httpClient.toBlocking().exchange(req).status().getCode();
-        System.out.println(status);
         if(status >= 200 && status <= 399){
             return "Success";
         }
