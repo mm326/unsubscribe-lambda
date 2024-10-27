@@ -1,22 +1,38 @@
 // src/components/MessageList.tsx
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { getMessages, deleteMessage } from '../services/api';
-import { MessageListResponse } from '../types';
+import { getMessages, getMessage } from '../services/api';
+import {MessageListResponse, MessageDetailType} from '../types';
 
 const MessageList: React.FC = () => {
-    const [messageList, setMessageList] = useState<MessageListResponse | null>(null);
+    const [messages, setMessages] = useState<MessageDetailType[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+
+    const fetchMessagesInBatch = async (messageIds: string[], batchSize: number) => {
+        const batchedPromises = [];
+
+        for (let i = 0; i < messageIds.length; i += batchSize) {
+            const batch = messageIds.slice(i, i + batchSize).map(id => getMessage(id));
+            batchedPromises.push(...(await Promise.all(batch)));
+        }
+
+        return batchedPromises.filter(message => message) as MessageDetailType[];
+    };
 
     useEffect(() => {
         const fetchMessages = async () => {
             try {
-                const data = await getMessages();
-                setMessageList(data);
+                const messageList: MessageListResponse = await getMessages();
+
+                const detailedMessages = await fetchMessagesInBatch(
+                    messageList.messages.map(msg => msg.id),
+                    10 // Batch size
+                );
+
+                setMessages(detailedMessages);
             } catch (error) {
                 console.error('Error fetching messages:', error);
-                setError('Failed to fetch messages.');
+                setError('Failed to fetch messages. Check console for details.');
             } finally {
                 setLoading(false);
             }
@@ -24,18 +40,6 @@ const MessageList: React.FC = () => {
 
         fetchMessages();
     }, []);
-
-    const handleDelete = async (id: string) => {
-        try {
-            await deleteMessage(id);
-            setMessageList((prevState) => ({
-                ...prevState!,
-                messages: prevState!.messages.filter(message => message.id !== id)
-            }));
-        } catch (error) {
-            console.error('Error deleting message:', error);
-        }
-    };
 
     if (loading) {
         return <div>Loading...</div>;
@@ -47,24 +51,15 @@ const MessageList: React.FC = () => {
 
     return (
         <div className="space-y-4">
-            {messageList?.messages.map(message => (
+            {messages.map((message) => (
                 <div key={message.id} className="p-4 bg-white rounded shadow">
-                    <h2 className="text-2xl font-semibold text-gray-700">Message ID: {message.id}</h2>
-                    <p className="text-gray-600">Thread ID: {message.threadId}</p>
-                    <div className="flex space-x-4 mt-2">
-                        <Link
-                            to={`/message/${message.id}`}
-                            className="py-1 px-3 bg-green-500 text-white rounded hover:bg-green-600"
-                        >
-                            View
-                        </Link>
-                        <button
-                            onClick={() => handleDelete(message.id)}
-                            className="py-1 px-3 bg-red-500 text-white rounded hover:bg-red-600"
-                        >
-                            Delete
-                        </button>
-                    </div>
+                    <h2 className="text-2xl font-semibold text-gray-700">Message Detail</h2>
+                    <p><strong>ID:</strong> {message.id}</p>
+                    <p><strong>Thread ID:</strong> {message.threadId}</p>
+                    <p><strong>Snippet:</strong> {message.snippet}</p>
+                    <p className="text-gray-600">Received: {message.payload.headers.find((header) => header.name === 'Received')?.value || 'N/A'}</p>
+                    <p className="text-gray-600">From: {message.payload.headers.find((header) => header.name === 'From')?.value || 'N/A'}</p>
+                    <p className="text-gray-600">Subject: {message.payload.headers.find((header) => header.name === 'Subject')?.value || 'N/A'}</p>
                 </div>
             ))}
         </div>
