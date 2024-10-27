@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Serdeable
-class Payload {
+public class Payload {
     private String partId;
     private String mimeType;
     private String filename;

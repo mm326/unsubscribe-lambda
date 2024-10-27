@@ -18,7 +18,7 @@
         "validateOnSynth": false,
         "assumeRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-deploy-role-${AWS::AccountId}-${AWS::Region}",
         "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/cdk-hnb659fds-cfn-exec-role-${AWS::AccountId}-${AWS::Region}",
-        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/7b86b535139a4fab09b7f860c105521baf9ad0981a6af3e18ba006a471721504.json",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/6e359e08f543a66ad1adb383a46609056df1f00ceb17491cfd35459182266f7b.json",
         "requiresBootstrapStackVersion": 6,
         "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
         "additionalDependencies": [
@@ -39,15 +39,15 @@
             "type": "aws:cdk:warning",
             "data": "SnapStart only support published Lambda versions. Ignore if function already have published versions [ack: @aws-cdk/aws-lambda:snapStartRequirePublish]",
             "trace": [
-              "Annotations.addMessage (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-vroLh9/node_modules/aws-cdk-lib/core/lib/annotations.js:1:1608)",
-              "Annotations.addWarningV2 (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-vroLh9/node_modules/aws-cdk-lib/core/lib/annotations.js:1:825)",
-              "Function.configureSnapStart (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-vroLh9/node_modules/aws-cdk-lib/aws-lambda/lib/function.js:1:24342)",
-              "new Function (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-vroLh9/node_modules/aws-cdk-lib/aws-lambda/lib/function.js:1:13050)",
-              "Kernel._Kernel_create (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime8714980852037011538/lib/program.js:9127:25)",
-              "Kernel.create (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime8714980852037011538/lib/program.js:8798:93)",
-              "KernelHost.processRequest (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime8714980852037011538/lib/program.js:10715:36)",
-              "KernelHost.run (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime8714980852037011538/lib/program.js:10675:22)",
-              "Immediate._onImmediate (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime8714980852037011538/lib/program.js:10676:46)",
+              "Annotations.addMessage (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-JboSXK/node_modules/aws-cdk-lib/core/lib/annotations.js:1:1608)",
+              "Annotations.addWarningV2 (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-JboSXK/node_modules/aws-cdk-lib/core/lib/annotations.js:1:825)",
+              "Function.configureSnapStart (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-JboSXK/node_modules/aws-cdk-lib/aws-lambda/lib/function.js:1:24342)",
+              "new Function (/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-kernel-JboSXK/node_modules/aws-cdk-lib/aws-lambda/lib/function.js:1:13050)",
+              "Kernel._Kernel_create (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime6998538577087136127/lib/program.js:9127:25)",
+              "Kernel.create (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime6998538577087136127/lib/program.js:8798:93)",
+              "KernelHost.processRequest (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime6998538577087136127/lib/program.js:10715:36)",
+              "KernelHost.run (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime6998538577087136127/lib/program.js:10675:22)",
+              "Immediate._onImmediate (/private/var/folders/8v/sqbqqkfs2bzbcx_fnjylv7th0000gn/T/jsii-java-runtime6998538577087136127/lib/program.js:10676:46)",
               "process.processImmediate (node:internal/timers:478:21)"
             ]
           }
@@ -79,7 +79,7 @@
         "/UnsubscribeLambdaDev/micronaut-function/CurrentVersion/Resource": [
           {
             "type": "aws:cdk:logicalId",
-            "data": "micronautfunctionCurrentVersion1EDE29D895173b5fca4a10e60f565c81b95e662b"
+            "data": "micronautfunctionCurrentVersion1EDE29D84fdc04d4f0bd5286b78f1864b037e880"
           }
         ],
         "/UnsubscribeLambdaDev/LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8a/ServiceRole/Resource": [
@@ -127,7 +127,7 @@
         "/UnsubscribeLambdaDev/unsubscribe-function-api/Deployment/Resource": [
           {
             "type": "aws:cdk:logicalId",
-            "data": "unsubscribefunctionapiDeployment4ECC40C84f37ec0258f3c41fb6262018d73a9673"
+            "data": "unsubscribefunctionapiDeployment4ECC40C8666fcbbf95163b8d01976573156cfe77"
           }
         ],
         "/UnsubscribeLambdaDev/unsubscribe-function-api/DeploymentStage.prod/Resource": [

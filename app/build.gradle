@@ -20,6 +20,7 @@ dependencies {
     implementation("io.micronaut.crac:micronaut-crac")
     implementation("io.micronaut.serde:micronaut-serde-jackson")
     compileOnly("io.micronaut:micronaut-http-client-jdk")
+    compileOnly('io.projectreactor:reactor-core')
     runtimeOnly("ch.qos.logback:logback-classic")
     testImplementation("io.micronaut:micronaut-http-client-jdk")
     testImplementation ("org.assertj:assertj-core:3.26.3")

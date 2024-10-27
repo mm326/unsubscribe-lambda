@@ -1,7 +1,7 @@
 // src/components/MessageList.tsx
 import React, { useEffect, useState } from 'react';
-import { getMessages, getMessage } from '../services/api';
-import {MessageListResponse, MessageDetailType} from '../types';
+import { getMessages, getMessage, deleteMessage } from '../services/api';
+import { MessageDetailType, MessageListResponse } from '../types';
 
 const MessageList: React.FC = () => {
     const [messages, setMessages] = useState<MessageDetailType[]>([]);
@@ -19,14 +19,24 @@ const MessageList: React.FC = () => {
         return batchedPromises.filter(message => message) as MessageDetailType[];
     };
 
+    const handleUnsubscribe = async (id: string, url: string) => {
+        try {
+            await deleteMessage(id, url);
+            setMessages((prevMessages) => prevMessages.filter(message => message.id !== id));
+        } catch (error) {
+            console.error(`Error deleting message with ID ${id}:`, error);
+        }
+    };
+
     useEffect(() => {
         const fetchMessages = async () => {
             try {
                 const messageList: MessageListResponse = await getMessages();
+                const limitedSummaries = messageList.messages.slice(0, 5); // Get first 5 message summaries
 
                 const detailedMessages = await fetchMessagesInBatch(
-                    messageList.messages.map(msg => msg.id),
-                    10 // Batch size
+                    limitedSummaries.map(msg => msg.id),
+                    10, // Batch size
                 );
 
                 setMessages(detailedMessages);
@@ -55,11 +65,17 @@ const MessageList: React.FC = () => {
                 <div key={message.id} className="p-4 bg-white rounded shadow">
                     <h2 className="text-2xl font-semibold text-gray-700">Message Detail</h2>
                     <p><strong>ID:</strong> {message.id}</p>
-                    <p><strong>Thread ID:</strong> {message.threadId}</p>
                     <p><strong>Snippet:</strong> {message.snippet}</p>
-                    <p className="text-gray-600">Received: {message.payload.headers.find((header) => header.name === 'Received')?.value || 'N/A'}</p>
-                    <p className="text-gray-600">From: {message.payload.headers.find((header) => header.name === 'From')?.value || 'N/A'}</p>
-                    <p className="text-gray-600">Subject: {message.payload.headers.find((header) => header.name === 'Subject')?.value || 'N/A'}</p>
+                    <p className="text-gray-600"><strong>From:</strong> {message.from}</p>
+                    <p className="text-gray-600"><strong>Received:</strong> {message.received}</p>
+                    <p className="text-gray-600"><strong>Subject:</strong> {message.subject}</p>
+                    <p className="text-gray-600"><strong>URL:</strong> <a href={message.url} target="_blank" rel="noopener noreferrer">{message.url}</a></p>
+                    <button
+                        onClick={() => handleUnsubscribe(message.id, message.url)}
+                        className="mt-2 px-4 py-2 bg-red-500 text-white rounded"
+                    >
+                        Unsubscribe
+                    </button>
                 </div>
             ))}
         </div>

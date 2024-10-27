@@ -8,8 +8,10 @@ import io.micronaut.http.server.cors.CrossOrigin;
 import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Mono;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
 import serveless.unsubscribe.lambda.client.MarketingHttpClient;
+import serveless.unsubscribe.lambda.dto.ClientMessage;
 import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
 
@@ -25,7 +27,7 @@ import serveless.unsubscribe.lambda.dto.Message;
 )
 public class UnsubscribeController {
 
-    private static Logger logger = LoggerFactory.getLogger(UnsubscribeController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(UnsubscribeController.class);
 
     private final GmailHttpClient gmailHttpClient;
     private final MarketingHttpClient marketingHttpClient;
@@ -35,24 +37,24 @@ public class UnsubscribeController {
         this.marketingHttpClient = marketingHttpClient;
     }
 
-    @Delete
+    @Get("/delete")
     @Status(HttpStatus.NO_CONTENT)
     public String unsubscribe(@QueryValue("url") String url) {
-       logger.info("making request for unsubscribe API for url {}", url);
+       LOGGER.info("making request for unsubscribe API for url {}", url);
        return marketingHttpClient.unsubscribe(url);
     }
 
     @Get
     @Status(HttpStatus.ACCEPTED)
     public Publisher<MailList> getMessages(HttpHeaders headers) {
-        logger.info("making request for list API");
+        LOGGER.info("making request for list API");
         return gmailHttpClient.fetchMessages(headers.get("Authorization"));
     }
 
     @Get("/{id}")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Message> getMessage(String id, HttpHeaders headers) {
-        logger.info("making request for message API for id {}", id);
+    public Mono<ClientMessage> getMessage(String id, HttpHeaders headers) {
+        LOGGER.info("making request for message API for id {}", id);
         return gmailHttpClient.fetchMessage(id, headers.get("Authorization"));
     }
 

@@ -49,7 +49,6 @@ const MessageDetail: React.FC = () => {
         <div className="p-4 bg-white rounded shadow">
             <h2 className="text-2xl font-semibold text-gray-700">Message Detail</h2>
             <p><strong>ID:</strong> {message.id}</p>
-            <p><strong>Thread ID:</strong> {message.threadId}</p>
             <p><strong>Snippet:</strong> {message.snippet}</p>
         </div>
     );

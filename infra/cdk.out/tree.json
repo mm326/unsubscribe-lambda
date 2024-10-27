@@ -150,7 +150,7 @@
                       "s3Bucket": {
                         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
                       },
-                      "s3Key": "7a8e1cc4913b9db5785034cfc5fff43ebc76af06f71a9d0977dd55c09e8f4b3e.jar"
+                      "s3Key": "41a01da45fa4d7f9e0e6c7ebf5e387c8c530478b292df96fec1d099d50e56d53.jar"
                     },
                     "handler": "io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction",
                     "memorySize": 2048,
@@ -391,7 +391,7 @@
                     },
                     "functionVersion": {
                       "Fn::GetAtt": [
-                        "micronautfunctionCurrentVersion1EDE29D895173b5fca4a10e60f565c81b95e662b",
+                        "micronautfunctionCurrentVersion1EDE29D84fdc04d4f0bd5286b78f1864b037e880",
                         "Version"
                       ]
                     },
@@ -427,6 +427,11 @@
                 "attributes": {
                   "aws:cdk:cloudformation:type": "AWS::ApiGateway::RestApi",
                   "aws:cdk:cloudformation:props": {
+                    "endpointConfiguration": {
+                      "types": [
+                        "REGIONAL"
+                      ]
+                    },
                     "name": "unsubscribe-function-api"
                   }
                 },
@@ -549,7 +554,7 @@
                       "aws:cdk:cloudformation:type": "AWS::ApiGateway::Stage",
                       "aws:cdk:cloudformation:props": {
                         "deploymentId": {
-                          "Ref": "unsubscribefunctionapiDeployment4ECC40C84f37ec0258f3c41fb6262018d73a9673"
+                          "Ref": "unsubscribefunctionapiDeployment4ECC40C8666fcbbf95163b8d01976573156cfe77"
                         },
                         "restApiId": {
                           "Ref": "unsubscribefunctionapi8188A8E2"

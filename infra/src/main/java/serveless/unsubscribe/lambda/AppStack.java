@@ -8,12 +8,10 @@ import software.amazon.awscdk.CfnOutput;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
-import software.amazon.awscdk.services.apigateway.CorsOptions;
-import software.amazon.awscdk.services.apigateway.DomainNameOptions;
+import software.amazon.awscdk.services.apigateway.*;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.amazon.awscdk.services.lambda.Architecture;
 import software.amazon.awscdk.services.lambda.SnapStartConf;
-import software.amazon.awscdk.services.apigateway.LambdaRestApi;
 import software.amazon.awscdk.services.lambda.Alias;
 import software.amazon.awscdk.services.lambda.Version;
 import software.amazon.awscdk.services.lambda.Code;
@@ -58,6 +56,9 @@ public class AppStack extends Stack {
         LambdaRestApi api = LambdaRestApi.Builder.create(this, "unsubscribe-function-api")
                 .handler(devAlias)
                 .deploy(true)
+                .endpointConfiguration(EndpointConfiguration.builder()
+                        .types(List.of(EndpointType.REGIONAL))
+                        .build())
                 .defaultCorsPreflightOptions(CorsOptions.builder()
                         .allowCredentials(true)
                         .allowOrigins(List.of( "http://localhost:3000"))
