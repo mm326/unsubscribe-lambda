@@ -12,15 +12,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
 import serveless.unsubscribe.lambda.config.GmailConfig;
-import serveless.unsubscribe.lambda.dto.ClientMessage;
-import serveless.unsubscribe.lambda.dto.Header;
 import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
-import serveless.unsubscribe.lambda.service.UnsubscribePredicate;
 import serveless.unsubscribe.lambda.service.UriParser;
 
 import java.net.URI;
-import java.util.List;
 
 @Singleton
 public class GmailHttpClient {
@@ -29,13 +25,10 @@ public class GmailHttpClient {
 
     private final UriParser uriParser;
 
-    private final UnsubscribePredicate unsubscribePredicate;
 
-
-    public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient, GmailConfig configuration, UriParser uriParser, UnsubscribePredicate unsubscribePredicate) {
+    public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient, GmailConfig configuration, UriParser uriParser) {
         this.httpClient = httpClient;
         this.uriParser = uriParser;
-        this.unsubscribePredicate = unsubscribePredicate;
     }
 
     public Publisher<MailList> fetchMessages(String token) {
@@ -48,24 +41,14 @@ public class GmailHttpClient {
         return httpClient.retrieve(req, Argument.of(MailList.class));
     }
 
-    public Mono<ClientMessage> fetchMessage(String id, String token) {
+    public Mono<Message> fetchMessage(String id, String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making http request to message api {} with token {} and full req {}",
                 req.getUri().toString(), req.getHeaders().get("Authorization"), req);
-        Message message = httpClient.toBlocking().retrieve(req, Argument.of(Message.class));
-
-        String unsubscribeHeaderUrl = message.getPayload().getHeaders().stream()
-                .filter(unsubscribePredicate)
-                .map(h -> uriParser.parseUri(h.getValue()))
-                .filter(u -> u.startsWith("http"))
-                .findFirst().orElse("n/a");
-
-        ClientMessage clientMessage = new ClientMessage(message.getId(), message.getSnippet(),
-                "from", "rec", "sub", unsubscribeHeaderUrl);
-        return Mono.just(clientMessage);
+        return Mono.from(httpClient.retrieve(req, Argument.of(Message.class)));
     }
 }
 

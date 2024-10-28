@@ -21,7 +21,7 @@ const MessageList: React.FC = () => {
 
     const handleUnsubscribe = async (id: string, url: string) => {
         try {
-            await deleteMessage(id, url);
+            await deleteMessage(url);
             setMessages((prevMessages) => prevMessages.filter(message => message.id !== id));
         } catch (error) {
             console.error(`Error deleting message with ID ${id}:`, error);

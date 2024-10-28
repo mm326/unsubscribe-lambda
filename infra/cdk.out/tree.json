@@ -150,7 +150,7 @@
                       "s3Bucket": {
                         "Fn::Sub": "cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}"
                       },
-                      "s3Key": "41a01da45fa4d7f9e0e6c7ebf5e387c8c530478b292df96fec1d099d50e56d53.jar"
+                      "s3Key": "2a4ed7c2c324f0924584dcdc7a1a1562c5bcd0d82ef5a75ecea572be28bcb9b5.jar"
                     },
                     "handler": "io.micronaut.function.aws.proxy.payload1.ApiGatewayProxyRequestEventFunction",
                     "memorySize": 2048,
@@ -391,7 +391,7 @@
                     },
                     "functionVersion": {
                       "Fn::GetAtt": [
-                        "micronautfunctionCurrentVersion1EDE29D84fdc04d4f0bd5286b78f1864b037e880",
+                        "micronautfunctionCurrentVersion1EDE29D83423acda876046aa9fb760f96260a728",
                         "Version"
                       ]
                     },

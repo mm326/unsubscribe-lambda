@@ -1,8 +1,6 @@
 package serveless.unsubscribe.lambda;
 
-import io.micronaut.http.HttpHeaders;
-import io.micronaut.http.HttpMethod;
-import io.micronaut.http.HttpStatus;
+import io.micronaut.http.*;
 import io.micronaut.http.annotation.*;
 import io.micronaut.http.server.cors.CrossOrigin;
 import org.reactivestreams.Publisher;
@@ -13,7 +11,7 @@ import serveless.unsubscribe.lambda.client.GmailHttpClient;
 import serveless.unsubscribe.lambda.client.MarketingHttpClient;
 import serveless.unsubscribe.lambda.dto.ClientMessage;
 import serveless.unsubscribe.lambda.dto.MailList;
-import serveless.unsubscribe.lambda.dto.Message;
+import serveless.unsubscribe.lambda.service.GmailService;
 
 @Controller("/unsubscribe")
 @CrossOrigin(
@@ -32,9 +30,12 @@ public class UnsubscribeController {
     private final GmailHttpClient gmailHttpClient;
     private final MarketingHttpClient marketingHttpClient;
 
-    public UnsubscribeController(GmailHttpClient gmailHttpClient, MarketingHttpClient marketingHttpClient) {
+    private final GmailService gmailService;
+
+    public UnsubscribeController(GmailHttpClient gmailHttpClient, MarketingHttpClient marketingHttpClient, GmailService gmailService) {
         this.gmailHttpClient = gmailHttpClient;
         this.marketingHttpClient = marketingHttpClient;
+        this.gmailService = gmailService;
     }
 
     @Get("/delete")
@@ -52,10 +53,12 @@ public class UnsubscribeController {
     }
 
     @Get("/{id}")
-    @Status(HttpStatus.ACCEPTED)
-    public Mono<ClientMessage> getMessage(String id, HttpHeaders headers) {
+    public Mono<MutableHttpResponse<ClientMessage>> getMessage(String id, HttpHeaders headers) {
         LOGGER.info("making request for message API for id {}", id);
-        return gmailHttpClient.fetchMessage(id, headers.get("Authorization"));
+        return gmailService
+                .getClientMessage(id, headers.get("Authorization"))
+                .map(m -> HttpResponse.accepted().body(m))
+                .onErrorReturn(HttpResponse.badRequest());
     }
 
 }
