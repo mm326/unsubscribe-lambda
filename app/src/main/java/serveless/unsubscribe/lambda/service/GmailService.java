@@ -7,6 +7,7 @@ import serveless.unsubscribe.lambda.dto.ClientMessage;
 import serveless.unsubscribe.lambda.dto.Header;
 import serveless.unsubscribe.lambda.dto.Message;
 
+import java.util.Arrays;
 import java.util.stream.Stream;
 
 
@@ -29,10 +30,12 @@ public class GmailService {
 
     private ClientMessage parseMessage(Message message) {
         String from = getValueFromHeader(message, "From");
-        String received = getValueFromHeader(message, "Received").split(";")[1];
+        String received = Arrays.stream(getValueFromHeader(message, "Received")
+                .split(";"))
+                .toList().getLast();
         String subject = getValueFromHeader(message, "Subject");
-        String unsubscribeHeader = getListUnsubscribeHeader(message);
-        return new ClientMessage(message.getId(), message.getSnippet(), from, received, subject, unsubscribeHeader);
+        String unsubscribeHeaderUrl = getListUnsubscribeHeader(message);
+        return new ClientMessage(message.getId(), message.getSnippet(), from, received, subject, unsubscribeHeaderUrl);
     }
 
     private String getListUnsubscribeHeader(Message message) {

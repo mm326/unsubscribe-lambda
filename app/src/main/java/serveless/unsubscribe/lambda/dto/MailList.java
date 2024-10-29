@@ -30,6 +30,9 @@ public class MailList {
         this.nextPageToken = nextPageToken;
         this.resultSizeEstimate = resultSizeEstimate;
     }
+    
+    public MailList() {
+    }
 
     @Override
     public boolean equals(Object o) {

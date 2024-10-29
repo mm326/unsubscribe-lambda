@@ -32,10 +32,9 @@ const MessageList: React.FC = () => {
         const fetchMessages = async () => {
             try {
                 const messageList: MessageListResponse = await getMessages();
-                const limitedSummaries = messageList.messages.slice(0, 5); // Get first 5 message summaries
 
                 const detailedMessages = await fetchMessagesInBatch(
-                    limitedSummaries.map(msg => msg.id),
+                    messageList.messages.map(msg => msg.id),
                     10, // Batch size
                 );
 

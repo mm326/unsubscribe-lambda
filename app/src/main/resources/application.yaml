@@ -1,6 +1,34 @@
 micronaut:
+  security:
+    intercept-url-map:
+      - pattern: /**
+        http-method: OPTIONS
+        access:
+          - isAnonymous()
   application:
     name: serveless-unsubscribe-lambda
+  server:
+    cors:
+      enabled: true
+      configurations:
+        all:
+          allowed-methods:
+            - POST
+            - PUT
+            - OPTIONS
+            - GET
+            - DELETE
+            - HEAD
+          allowed-origins:
+            - http://localhost:3000
+          allowed-headers:
+            - Content-Type
+            - Authorization
+            - GMTOKEN
+          exposed-headers:
+            - Content-Type
+            - Authorization
+            - GMTOKEN
 
 gmail:
   url: https://gmail.googleapis.com

@@ -2,11 +2,12 @@ package serveless.unsubscribe.lambda;
 
 import io.micronaut.http.*;
 import io.micronaut.http.annotation.*;
-import io.micronaut.http.server.cors.CrossOrigin;
+import io.micronaut.http.annotation.Error;
+import io.micronaut.http.hateoas.JsonError;
+import io.micronaut.http.hateoas.Link;
 import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import reactor.core.publisher.Mono;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
 import serveless.unsubscribe.lambda.client.MarketingHttpClient;
 import serveless.unsubscribe.lambda.dto.ClientMessage;
@@ -14,22 +15,11 @@ import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.service.GmailService;
 
 @Controller("/unsubscribe")
-@CrossOrigin(
-        allowedOrigins = { "http://localhost:3000" },
-        allowedMethods = { HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE, HttpMethod.GET, HttpMethod.OPTIONS },
-        allowedHeaders = { HttpHeaders.CONTENT_TYPE, HttpHeaders.AUTHORIZATION },
-        exposedHeaders = { HttpHeaders.CONTENT_TYPE, HttpHeaders.AUTHORIZATION },
-        allowCredentials = false,
-        allowPrivateNetwork = false,
-        maxAge = 3600
-)
 public class UnsubscribeController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UnsubscribeController.class);
-
     private final GmailHttpClient gmailHttpClient;
     private final MarketingHttpClient marketingHttpClient;
-
     private final GmailService gmailService;
 
     public UnsubscribeController(GmailHttpClient gmailHttpClient, MarketingHttpClient marketingHttpClient, GmailService gmailService) {
@@ -38,9 +28,10 @@ public class UnsubscribeController {
         this.gmailService = gmailService;
     }
 
-    @Get("/delete")
+
+    @Delete
     @Status(HttpStatus.NO_CONTENT)
-    public String unsubscribe(@QueryValue("url") String url) {
+    public Publisher<Void> unsubscribe(@QueryValue("url") String url) {
        LOGGER.info("making request for unsubscribe API for url {}", url);
        return marketingHttpClient.unsubscribe(url);
     }
@@ -49,16 +40,22 @@ public class UnsubscribeController {
     @Status(HttpStatus.ACCEPTED)
     public Publisher<MailList> getMessages(HttpHeaders headers) {
         LOGGER.info("making request for list API");
-        return gmailHttpClient.fetchMessages(headers.get("Authorization"));
+        return gmailHttpClient
+                .fetchMessages(headers.get("Authorization"));
     }
 
     @Get("/{id}")
-    public Mono<MutableHttpResponse<ClientMessage>> getMessage(String id, HttpHeaders headers) {
+    @Status(HttpStatus.ACCEPTED)
+    public Publisher<ClientMessage> getMessage(String id, HttpHeaders headers) {
         LOGGER.info("making request for message API for id {}", id);
         return gmailService
-                .getClientMessage(id, headers.get("Authorization"))
-                .map(m -> HttpResponse.accepted().body(m))
-                .onErrorReturn(HttpResponse.badRequest());
+                .getClientMessage(id, headers.get("Authorization"));
+    }
+
+    @Error(exception = Exception.class)
+    public HttpResponse<Void> catchAllExceptionHandler(HttpRequest<?> request) {
+        LOGGER.error("Incoming request {} failed", request.getUri());
+        return HttpResponse.<Void> badRequest();
     }
 
 }

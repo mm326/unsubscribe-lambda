@@ -2,15 +2,15 @@
 import axios from 'axios';
 import { MessageListResponse, MessageDetailType } from '../types';
 
-const API_URL = 'https://3lx1ma7h3c.execute-api.eu-west-2.amazonaws.com/prod/unsubscribe';
-const AUTH_TOKEN = 'ya29.a0AeDClZAbqG8XjFAT-1XXV-ody17w0-CazavnhaGvyYXNmiOsLSqZq3I5OI6CT1dq45svgaEnyT0TMQjboZv87hwTDYivBxfOBAkkSjjRfFrpBz45Zhn7-qPl8ofAKkIXyiRJtjR9AvCwYP8C-_94j9-V4-XSVkYlu9bgpktGaCgYKAWESARISFQHGX2MivvVosmJIyEhweNpUdsX9Fg0175';
+const API_URL = 'http://localhost:8080/unsubscribe';
+const AUTH_TOKEN = 'ya29.a0AeDClZALAr2Vpx_9F0V7qMUCAK92Js5WjqzuzX_yTgJ0ijNsPYAZTtu9yDrYt1sn_GkRRE3r5qCZLhP7rGMV8_ajqjithjdU2mmQQQETxZKlqc4dFXhtTXu9S1lhuWxKGdo_5oZek_1MJaazG1LE0WReK3vIBzCNatWsIJP4aCgYKATkSARISFQHGX2Mi-NdtYUAt2mWPtx6w2oPv6A0175';
 axios.defaults.headers.common['Authorization'] = `Bearer ${AUTH_TOKEN}`;
 
 export const getMessages = async (): Promise<MessageListResponse> => {
     try {
         const response = await axios.get(API_URL);
         console.log('Fetched messages:', response.data);
-        return response.data[0];
+        return response.data;
     } catch (error) {
         console.error('Error fetching messages:', error);
         throw error;
