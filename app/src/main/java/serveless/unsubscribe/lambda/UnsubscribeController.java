@@ -1,48 +1,61 @@
 package serveless.unsubscribe.lambda;
 
-import io.micronaut.http.HttpHeaders;
-import io.micronaut.http.HttpStatus;
+import io.micronaut.http.*;
 import io.micronaut.http.annotation.*;
+import io.micronaut.http.annotation.Error;
+import io.micronaut.http.hateoas.JsonError;
+import io.micronaut.http.hateoas.Link;
 import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
 import serveless.unsubscribe.lambda.client.MarketingHttpClient;
+import serveless.unsubscribe.lambda.dto.ClientMessage;
 import serveless.unsubscribe.lambda.dto.MailList;
-import serveless.unsubscribe.lambda.dto.Message;
+import serveless.unsubscribe.lambda.service.GmailService;
 
 @Controller("/unsubscribe")
 public class UnsubscribeController {
 
-    private static Logger logger = LoggerFactory.getLogger(UnsubscribeController.class);
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(UnsubscribeController.class);
     private final GmailHttpClient gmailHttpClient;
     private final MarketingHttpClient marketingHttpClient;
+    private final GmailService gmailService;
 
-    public UnsubscribeController(GmailHttpClient gmailHttpClient, MarketingHttpClient marketingHttpClient) {
+    public UnsubscribeController(GmailHttpClient gmailHttpClient, MarketingHttpClient marketingHttpClient, GmailService gmailService) {
         this.gmailHttpClient = gmailHttpClient;
         this.marketingHttpClient = marketingHttpClient;
+        this.gmailService = gmailService;
     }
+
 
     @Delete
     @Status(HttpStatus.NO_CONTENT)
-    public String unsubscribe(@QueryValue("url") String url) {
-       logger.info("making request for unsubscribe API for url {}", url);
+    public Publisher<Void> unsubscribe(@QueryValue("url") String url) {
+       LOGGER.info("making request for unsubscribe API for url {}", url);
        return marketingHttpClient.unsubscribe(url);
     }
 
     @Get
     @Status(HttpStatus.ACCEPTED)
     public Publisher<MailList> getMessages(HttpHeaders headers) {
-        logger.info("making request for list API");
-        return gmailHttpClient.fetchMessages(headers.get("Authorization"));
+        LOGGER.info("making request for list API");
+        return gmailHttpClient
+                .fetchMessages(headers.get("Authorization"));
     }
 
     @Get("/{id}")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Message> getMessage(String id, HttpHeaders headers) {
-        logger.info("making request for message API for id {}", id);
-        return gmailHttpClient.fetchMessage(id, headers.get("Authorization"));
+    public Publisher<ClientMessage> getMessage(String id, HttpHeaders headers) {
+        LOGGER.info("making request for message API for id {}", id);
+        return gmailService
+                .getClientMessage(id, headers.get("Authorization"));
+    }
+
+    @Error(exception = Exception.class)
+    public HttpResponse<Void> catchAllExceptionHandler(HttpRequest<?> request) {
+        LOGGER.error("Incoming request {} failed", request.getUri());
+        return HttpResponse.<Void> badRequest();
     }
 
 }

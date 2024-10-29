@@ -13,3 +13,4 @@ out/
 .settings
 .classpath
 .factorypath
+infra/cdk.out

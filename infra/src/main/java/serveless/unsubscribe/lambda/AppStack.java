@@ -8,10 +8,10 @@ import software.amazon.awscdk.CfnOutput;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
+import software.amazon.awscdk.services.apigateway.*;
 import software.amazon.awscdk.services.lambda.Runtime;
 import software.amazon.awscdk.services.lambda.Architecture;
 import software.amazon.awscdk.services.lambda.SnapStartConf;
-import software.amazon.awscdk.services.apigateway.LambdaRestApi;
 import software.amazon.awscdk.services.lambda.Alias;
 import software.amazon.awscdk.services.lambda.Version;
 import software.amazon.awscdk.services.lambda.Code;
@@ -20,6 +20,7 @@ import software.amazon.awscdk.services.lambda.Tracing;
 import software.amazon.awscdk.services.logs.RetentionDays;
 import software.constructs.Construct;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AppStack extends Stack {
@@ -48,12 +49,23 @@ public class AppStack extends Stack {
                 .snapStart(SnapStartConf.ON_PUBLISHED_VERSIONS)
                 .build();
         Version currentVersion = function.getCurrentVersion();
-        Alias prodAlias = Alias.Builder.create(this, "ProdAlias")
-                .aliasName("Prod")
+        Alias devAlias = Alias.Builder.create(this, "DevAlias")
+                .aliasName("Dev")
                 .version(currentVersion)
                 .build();
-        LambdaRestApi api = LambdaRestApi.Builder.create(this, "micronaut-function-api")
-                .handler(prodAlias)
+        LambdaRestApi api = LambdaRestApi.Builder.create(this, "unsubscribe-function-api")
+                .handler(devAlias)
+                .deploy(true)
+                .endpointConfiguration(EndpointConfiguration.builder()
+                        .types(List.of(EndpointType.REGIONAL))
+                        .build())
+                .defaultCorsPreflightOptions(CorsOptions.builder()
+                        .allowCredentials(true)
+                        .allowOrigins(List.of( "http://localhost:3000"))
+                        .allowHeaders(List.of("*"))
+                        .allowMethods(List.of("*"))
+                        .exposeHeaders(List.of("*"))
+                    .build())
                 .build();
         CfnOutput.Builder.create(this, "MnTestApiUrl")
                 .exportName("MnTestApiUrl")

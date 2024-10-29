@@ -6,45 +6,47 @@ import jakarta.inject.Singleton;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.client.HttpClient;
 import io.micronaut.http.client.annotation.Client;
-import io.micronaut.core.type.Argument;
-import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import reactor.core.publisher.Mono;
 import serveless.unsubscribe.lambda.config.GmailConfig;
 import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
+import serveless.unsubscribe.lambda.service.UriParser;
 
 import java.net.URI;
 
 @Singleton
 public class GmailHttpClient {
-    private static Logger logger = LoggerFactory.getLogger(GmailHttpClient.class);
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(GmailHttpClient.class);
     private final HttpClient httpClient;
 
 
-    public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient, GmailConfig configuration) {
+
+    public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient) {
         this.httpClient = httpClient;
     }
 
-    public Publisher<MailList> fetchMessages(String token) {
+    public Mono<MailList> fetchMessages(String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
-        logger.info("Making http request to list messages api {} with token {} and full req {}",
+        LOGGER.info("Making http request to list messages api {} with token {} and full req {}",
                 req.getUri().toString(), req.getHeaders().get("Authorization"), req);
-        return httpClient.retrieve(req, Argument.of(MailList.class));
+        MailList mailList = httpClient.toBlocking().exchange(req).getBody(MailList.class).get();
+        return Mono.just(mailList);
     }
 
-    public Publisher<Message> fetchMessage(String id, String token) {
+    public Mono<Message> fetchMessage(String id, String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
-        logger.info("Making http request to message api {} with token {} and full req {}",
+        LOGGER.info("Making http request to message api {} with token {} and full req {}",
                 req.getUri().toString(), req.getHeaders().get("Authorization"), req);
-        return httpClient.retrieve(req, Argument.of(Message.class));
+        Message message = httpClient.toBlocking().exchange(req).getBody(Message.class).get();
+        return Mono.just(message);
     }
 }
 

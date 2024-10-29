@@ -5,6 +5,7 @@ import io.micronaut.serde.annotation.Serdeable;
 import java.util.Objects;
 
 @Serdeable
+public
 class Header {
     private String name;
     private String value;
