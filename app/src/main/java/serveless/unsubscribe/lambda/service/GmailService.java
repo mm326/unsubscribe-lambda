@@ -35,7 +35,7 @@ public class GmailService {
                 .toList().getLast();
         String subject = getValueFromHeader(message, "Subject");
         String unsubscribeHeaderUrl = getListUnsubscribeHeader(message);
-        return new ClientMessage(message.getId(), message.getSnippet(), from, received, subject, unsubscribeHeaderUrl);
+        return new ClientMessage(message.getId(), decodeHtmlEntities(message.getSnippet()), from, received, subject, unsubscribeHeaderUrl);
     }
 
     private String getListUnsubscribeHeader(Message message) {
@@ -56,5 +56,15 @@ public class GmailService {
     private String getValueFromHeader(Message message, String key) {
         return getHeaderValue(message, key)
                 .findFirst().orElse("Unknown");
+    }
+
+    public static String decodeHtmlEntities(String input) {
+        // Replace common HTML entities
+        return input
+                .replace("&#39;", "'")  // Decode &#39; to '
+                .replace("&quot;", "\"") // Decode &quot; to "
+                .replace("&amp;", "&")    // Decode &amp; to &
+                .replace("&lt;", "<")     // Decode &lt; to <
+                .replace("&gt;", ">");    // Decode &gt; to >
     }
 }

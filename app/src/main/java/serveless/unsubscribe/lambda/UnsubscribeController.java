@@ -1,10 +1,12 @@
 package serveless.unsubscribe.lambda;
 
 import io.micronaut.http.*;
-import io.micronaut.http.annotation.*;
+import io.micronaut.http.annotation.Controller;
+import io.micronaut.http.annotation.Get;
+import io.micronaut.http.annotation.Delete;
 import io.micronaut.http.annotation.Error;
-import io.micronaut.http.hateoas.JsonError;
-import io.micronaut.http.hateoas.Link;
+import io.micronaut.http.annotation.Status;
+import io.micronaut.http.annotation.QueryValue;
 import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +33,7 @@ public class UnsubscribeController {
 
     @Delete
     @Status(HttpStatus.NO_CONTENT)
-    public Publisher<Void> unsubscribe(@QueryValue("url") String url) {
+    public Publisher<Void> unsubscribe(HttpHeaders headers, @QueryValue("url") String url) {
        LOGGER.info("making request for unsubscribe API for url {}", url);
        return marketingHttpClient.unsubscribe(url);
     }
