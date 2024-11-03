@@ -1,19 +1,22 @@
 import { Box, Table, Thead, Tbody, Tr, Th, Td, Button, Flex, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { fetchMessages, unsubscribeMessage } from '../services/api.js';
+import App from "../App.jsx";
 
-export default function MailTableComponent(props) {
+export default function MailTableComponent({ accessToken }) { // Receive accessToken as a prop
     const [messages, setMessages] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const entriesPerPage = 10; // Number of entries per page
 
     useEffect(() => {
         const loadMessages = async () => {
-            const fetchedMessages = await fetchMessages();
-            setMessages(fetchedMessages);
+            if (accessToken) {
+                const fetchedMessages = await fetchMessages(accessToken);
+                setMessages(fetchedMessages);
+            }
         };
         loadMessages();
-    }, []);
+    }, [accessToken]);
 
     const handleUnsubscribe = async (messageUrl) => {
         const success = await unsubscribeMessage(messageUrl);

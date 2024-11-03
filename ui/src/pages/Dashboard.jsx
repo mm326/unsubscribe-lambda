@@ -1,7 +1,10 @@
 import { Box, Heading, Text } from "@chakra-ui/react";
 import MailTableComponent from '../components/MailTableComponent.jsx';
+import {useOutletContext} from "react-router-dom";
 
 export default function Dashboard() {
+    const { accessToken } = useOutletContext();
+
     return (
         <>
             <Box
@@ -25,7 +28,7 @@ export default function Dashboard() {
                     Experience the clarity that comes from a well-managed inbox and declutter your mind today!
                 </Text>
             </Box>
-            <MailTableComponent />
+            <MailTableComponent accessToken={accessToken}/>
         </>
     );
 }

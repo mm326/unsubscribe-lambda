@@ -1,8 +1,6 @@
 import axios from 'axios';
 
-
 const API_URL = 'http://localhost:8080/unsubscribe';
-const AUTH_TOKEN = 'ya29.a0AeDClZBoQxRIR5Z2WzUF75ubR8xwXOzefSFg6Ro0b1Bbpyd8G-HHyWBCq3tSOFi4taTxglbAj5WnAbi8Lhkg5TeqYiFR0Nhkp4KvDK_mJSiu-NWzx5ACzUoFm9L8lyEfWk9oZTRF2-iwbQpMwpIhXiPEE0Peq4RRiXvjk3UaCgYKAfkSARISFQHGX2MioUibxVJS9Kpmt6UWle9Vjw0174';
 
 const parseEmail = (from) => {
     const fromPattern = /(.+?)\s+<(.+?)>/; // Regex to match "Name <email>"
@@ -39,14 +37,14 @@ const formatDate = (dateString) => {
     }
 };
 
-export const unsubscribeMessage = async (messageUrl) => {
+export const unsubscribeMessage = async (messageUrl, token) => {
     try {
         await axios.delete(`${API_URL}`, {
             params: {
                 url: messageUrl // Add the url as a query parameter
             },
             headers: {
-                Authorization: `Bearer ${AUTH_TOKEN}`,
+                Authorization: `Bearer ${token}`,
             }
         });
         console.log('Deleted message');
@@ -57,11 +55,11 @@ export const unsubscribeMessage = async (messageUrl) => {
 
 
 
-export const fetchMessageDetails = async (id) => {
+export const fetchMessageDetails = async (id, token) => {
     try {
         const response = await axios.get(`${API_URL}/${id}`, {
             headers: {
-                Authorization: `Bearer ${AUTH_TOKEN}`,
+                Authorization: `Bearer ${token}`
             }
         });
         const data = response.data;
@@ -85,18 +83,18 @@ export const fetchMessageDetails = async (id) => {
 };
 
 
-export const fetchMessages = async () => {
+export const fetchMessages = async (token) => {
     try {
         const response = await axios.get(API_URL, {
             headers: {
-                Authorization: `Bearer ${AUTH_TOKEN}`,
+                Authorization: `Bearer ${token}`
             },
         });
         const messages = response.data.messages;
 
         // Fetch details for each message
         const detailedMessages = await Promise.all(
-            messages.map((msg) => fetchMessageDetails(msg.id))
+            messages.map((msg) => fetchMessageDetails(msg.id, token))
         );
 
         return detailedMessages.filter(Boolean);
