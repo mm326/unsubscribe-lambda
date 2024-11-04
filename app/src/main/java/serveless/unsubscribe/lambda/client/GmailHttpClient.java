@@ -34,7 +34,7 @@ public class GmailHttpClient {
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making http request to list messages api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req);
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         MailList mailList = httpClient.toBlocking().exchange(req).getBody(MailList.class).get();
         return Mono.just(mailList);
     }
@@ -51,7 +51,7 @@ public class GmailHttpClient {
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making http request to message api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req);
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         Message message = httpClient.toBlocking().exchange(req).getBody(Message.class).get();
         return Mono.just(message);
     }

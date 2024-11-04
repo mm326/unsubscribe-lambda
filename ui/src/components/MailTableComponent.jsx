@@ -1,39 +1,43 @@
 import { Box, Table, Thead, Tbody, Tr, Th, Td, Button, Flex, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { fetchMessages, unsubscribeMessage } from '../services/api.js';
-import App from "../App.jsx";
 
 export default function MailTableComponent() {
     const [messages, setMessages] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const entriesPerPage = 10; // Number of entries per page
+    const [nextPageToken, setNextPageToken] = useState(null);
+    const [isLastPage, setIsLastPage] = useState(false);
+
+    const entriesPerPage = 10;
 
     useEffect(() => {
-        const loadMessages = async () => {
-            const fetchedMessages = await fetchMessages();
-            setMessages(fetchedMessages);
-        };
         loadMessages();
     }, []);
+
+    const loadMessages = async (pageToken = null) => {
+        const { messages: newMessages, nextPageToken: newNextPageToken } = await fetchMessages(pageToken);
+
+        setMessages(newMessages);
+        setNextPageToken(newNextPageToken);
+        setIsLastPage(!newNextPageToken); // If no next page token, this is the last page
+    };
 
     const handleUnsubscribe = async (messageUrl) => {
         const success = await unsubscribeMessage(messageUrl);
         if (success) {
             console.log("Message unsubscribed successfully", success);
+            // Optionally refresh messages here if needed
         }
     };
 
-    // Calculate the index of the last and first message on the current page
-    const indexOfLastMessage = currentPage * entriesPerPage;
-    const indexOfFirstMessage = indexOfLastMessage - entriesPerPage;
-    const currentMessages = messages.slice(indexOfFirstMessage, indexOfLastMessage);
-
-    // Calculate total pages
-    const totalPages = Math.ceil(messages.length / entriesPerPage);
-
-    // Handler for changing pages
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
+    const handlePageChange = (isNext) => {
+        if (isNext && nextPageToken) {
+            loadMessages(nextPageToken);
+            setCurrentPage(currentPage + 1);
+        } else if (!isNext && currentPage > 1) {
+            // Load the previous page; Implement your logic if you have page history
+            setCurrentPage(currentPage - 1);
+        }
     };
 
     return (
@@ -48,14 +52,14 @@ export default function MailTableComponent() {
                     </Tr>
                 </Thead>
                 <Tbody>
-                    {currentMessages.map((message) => (
+                    {messages.map((message) => (
                         <Tr key={message.id} borderBottom="1px solid" borderColor="gray.200">
                             <Td>
                                 <Text fontWeight="bold" color="black">
-                                    {message.from} {/* Display name in bold black */}
+                                    {message.from}
                                 </Text>
                                 <Text fontSize="sm" color="gray.500">
-                                    {message.email} {/* Display email in gray */}
+                                    {message.email}
                                 </Text>
                             </Td>
                             <Td>{message.snippet}</Td>
@@ -68,24 +72,22 @@ export default function MailTableComponent() {
                         </Tr>
                     ))}
                 </Tbody>
-
-
             </Table>
             <Flex justifyContent="space-between" mt={4}>
                 <Button
                     colorScheme="blue"
-                    onClick={() => handlePageChange(currentPage - 1)}
+                    onClick={() => handlePageChange(false)}
                     isDisabled={currentPage === 1}
                 >
                     Previous
                 </Button>
                 <Text>
-                    Page {currentPage} of {totalPages}
+                    Page {currentPage}
                 </Text>
                 <Button
                     colorScheme="blue"
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    isDisabled={currentPage === totalPages}
+                    onClick={() => handlePageChange(true)}
+                    isDisabled={isLastPage}
                 >
                     Next
                 </Button>

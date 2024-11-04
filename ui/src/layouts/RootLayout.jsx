@@ -8,7 +8,6 @@ const RootLayout = () => {
 
     const login = useGoogleLogin({
         onSuccess: codeResponse => {
-            console.log(codeResponse);
             Cookies.set("access_token", codeResponse.access_token)
         }
     });
@@ -18,7 +17,6 @@ const RootLayout = () => {
             <button onClick={() => login()}>
                 Log In Using Google
             </button>
-
             <Outlet />
         </div>
     );

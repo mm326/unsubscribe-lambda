@@ -82,25 +82,29 @@ export const fetchMessageDetails = async (id) => {
     }
 };
 
-
-export const fetchMessages = async () => {
+export const fetchMessages = async (pageToken) => {
     try {
         const response = await axios.get(API_URL, {
             headers: {
-                Authorization: `Bearer ${Cookies.get('access_token')}`
+                Authorization: `Bearer ${Cookies.get('access_token')}`,
+            },
+            params: {
+                pageToken: pageToken || '', // Always include pageToken with an empty string if undefined or null
             },
         });
         const messages = response.data.messages;
+        const nextPageToken = response.data.nextPageToken;
 
-        // Fetch details for each message
         const detailedMessages = await Promise.all(
             messages.map((msg) => fetchMessageDetails(msg.id))
         );
 
-        return detailedMessages.filter(Boolean);
+        return {
+            messages: detailedMessages.filter(Boolean),
+            nextPageToken
+        };
     } catch (error) {
         console.error("Error fetching messages:", error);
-        return [];
+        return { messages: [], nextPageToken: null };
     }
-
 };
