@@ -25,9 +25,11 @@ public class GmailHttpClient {
         this.httpClient = httpClient;
     }
 
-    public Mono<MailList> fetchMessages(String token) {
+    public Mono<MailList> fetchMessages(String token, String pageToken) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
                 .queryParam("labelIds", "INBOX")
+                .queryParam("maxResults", 10)
+                .queryParam("pageToken", pageToken)
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
