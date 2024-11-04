@@ -1,15 +1,15 @@
 // src/layouts/RootLayout.jsx
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import {GoogleLogin, useGoogleLogin} from '@react-oauth/google';
+import {useGoogleLogin} from '@react-oauth/google';
+import Cookies from 'js-cookie';
 
 const RootLayout = () => {
-    const [accessToken, setAccessToken] = useState(null);
 
     const login = useGoogleLogin({
         onSuccess: codeResponse => {
             console.log(codeResponse);
-            setAccessToken(codeResponse.access_token)
+            Cookies.set("access_token", codeResponse.access_token)
         }
     });
 
@@ -19,7 +19,7 @@ const RootLayout = () => {
                 Log In Using Google
             </button>
 
-            <Outlet context={{accessToken}}/>
+            <Outlet />
         </div>
     );
 };

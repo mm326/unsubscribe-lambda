@@ -1,5 +1,5 @@
 import axios from 'axios';
-
+import Cookies from 'js-cookie'
 const API_URL = 'http://localhost:8080/unsubscribe';
 
 const parseEmail = (from) => {
@@ -37,14 +37,14 @@ const formatDate = (dateString) => {
     }
 };
 
-export const unsubscribeMessage = async (messageUrl, token) => {
+export const unsubscribeMessage = async (messageUrl) => {
     try {
         await axios.delete(`${API_URL}`, {
             params: {
                 url: messageUrl // Add the url as a query parameter
             },
             headers: {
-                Authorization: `Bearer ${token}`,
+                Authorization: `Bearer ${Cookies.get('access_token')}`,
             }
         });
         console.log('Deleted message');
@@ -55,11 +55,11 @@ export const unsubscribeMessage = async (messageUrl, token) => {
 
 
 
-export const fetchMessageDetails = async (id, token) => {
+export const fetchMessageDetails = async (id) => {
     try {
         const response = await axios.get(`${API_URL}/${id}`, {
             headers: {
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${Cookies.get('access_token')}`
             }
         });
         const data = response.data;
@@ -83,18 +83,18 @@ export const fetchMessageDetails = async (id, token) => {
 };
 
 
-export const fetchMessages = async (token) => {
+export const fetchMessages = async () => {
     try {
         const response = await axios.get(API_URL, {
             headers: {
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${Cookies.get('access_token')}`
             },
         });
         const messages = response.data.messages;
 
         // Fetch details for each message
         const detailedMessages = await Promise.all(
-            messages.map((msg) => fetchMessageDetails(msg.id, token))
+            messages.map((msg) => fetchMessageDetails(msg.id))
         );
 
         return detailedMessages.filter(Boolean);
