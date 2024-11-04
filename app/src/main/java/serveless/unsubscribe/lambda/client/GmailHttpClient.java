@@ -9,10 +9,8 @@ import io.micronaut.http.client.annotation.Client;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
-import serveless.unsubscribe.lambda.config.GmailConfig;
 import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
-import serveless.unsubscribe.lambda.service.UriParser;
 
 import java.net.URI;
 
@@ -29,6 +27,7 @@ public class GmailHttpClient {
 
     public Mono<MailList> fetchMessages(String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
+                .queryParam("labelIds", "INBOX")
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
@@ -40,6 +39,12 @@ public class GmailHttpClient {
 
     public Mono<Message> fetchMessage(String id, String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
+                .queryParam("format", "metadata")
+                .queryParam("metadataHeaders", "Received")
+                .queryParam("metadataHeaders", "Date")
+                .queryParam("metadataHeaders", "Subject")
+                .queryParam("metadataHeaders", "From")
+                .queryParam("metadataHeaders", "List-Unsubscribe")
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
