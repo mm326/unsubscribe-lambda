@@ -40,10 +40,10 @@ public class UnsubscribeController {
 
     @Get
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<MailList> getMessages(HttpHeaders headers) {
+    public Publisher<MailList> getMessages(HttpHeaders headers, @QueryValue("pageToken") String pageToken) {
         LOGGER.info("making request for list API");
         return gmailHttpClient
-                .fetchMessages(headers.get("Authorization"));
+                .fetchMessages(headers.get("Authorization"), pageToken);
     }
 
     @Get("/{id}")

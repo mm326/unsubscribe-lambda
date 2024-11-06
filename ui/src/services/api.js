@@ -1,8 +1,12 @@
 import axios from 'axios';
-
+import Cookies from 'js-cookie'
+import { formatDistanceToNow } from 'date-fns';
 
 const API_URL = 'http://localhost:8080/unsubscribe';
-const AUTH_TOKEN = 'ya29.a0AeDClZBoQxRIR5Z2WzUF75ubR8xwXOzefSFg6Ro0b1Bbpyd8G-HHyWBCq3tSOFi4taTxglbAj5WnAbi8Lhkg5TeqYiFR0Nhkp4KvDK_mJSiu-NWzx5ACzUoFm9L8lyEfWk9oZTRF2-iwbQpMwpIhXiPEE0Peq4RRiXvjk3UaCgYKAfkSARISFQHGX2MioUibxVJS9Kpmt6UWle9Vjw0174';
+
+function timeAgo(dateString) {
+    return formatDistanceToNow(new Date(dateString), { addSuffix: true });
+}
 
 const parseEmail = (from) => {
     const fromPattern = /(.+?)\s+<(.+?)>/; // Regex to match "Name <email>"
@@ -17,28 +21,6 @@ const parseEmail = (from) => {
     return { name: null, email: null }; // Return nulls if no match found
 };
 
-const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const secondsDiff = Math.floor((now - date) / 1000);
-
-    if (secondsDiff < 60) {
-        return `${secondsDiff} seconds ago`;
-    } else if (secondsDiff < 3600) { // less than an hour
-        const minutes = Math.floor(secondsDiff / 60);
-        return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-    } else if (secondsDiff < 86400) { // less than a day
-        const hours = Math.floor(secondsDiff / 3600);
-        return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-    } else if (secondsDiff < 604800) { // less than a week
-        const days = Math.floor(secondsDiff / 86400);
-        return `${days} day${days !== 1 ? 's' : ''} ago`;
-    } else { // one week or more
-        const weeks = Math.floor(secondsDiff / 604800);
-        return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-    }
-};
-
 export const unsubscribeMessage = async (messageUrl) => {
     try {
         await axios.delete(`${API_URL}`, {
@@ -46,7 +28,7 @@ export const unsubscribeMessage = async (messageUrl) => {
                 url: messageUrl // Add the url as a query parameter
             },
             headers: {
-                Authorization: `Bearer ${AUTH_TOKEN}`,
+                Authorization: `Bearer ${Cookies.get('access_token')}`,
             }
         });
         console.log('Deleted message');
@@ -61,14 +43,14 @@ export const fetchMessageDetails = async (id) => {
     try {
         const response = await axios.get(`${API_URL}/${id}`, {
             headers: {
-                Authorization: `Bearer ${AUTH_TOKEN}`,
+                Authorization: `Bearer ${Cookies.get('access_token')}`
             }
         });
         const data = response.data;
 
         // Use the parseEmail function to split the `from` field
         const { name, email } = parseEmail(data.from);
-        const formattedReceivedDate = formatDate(data.received);
+        const formattedReceivedDate = timeAgo(data.date);
         return {
             id: data.id,
             snippet: data.snippet,
@@ -84,25 +66,29 @@ export const fetchMessageDetails = async (id) => {
     }
 };
 
-
-export const fetchMessages = async () => {
+export const fetchMessages = async (pageToken) => {
     try {
         const response = await axios.get(API_URL, {
             headers: {
-                Authorization: `Bearer ${AUTH_TOKEN}`,
+                Authorization: `Bearer ${Cookies.get('access_token')}`,
+            },
+            params: {
+                pageToken: pageToken || '', // Always include pageToken with an empty string if undefined or null
             },
         });
         const messages = response.data.messages;
+        const nextPageToken = response.data.nextPageToken;
 
-        // Fetch details for each message
         const detailedMessages = await Promise.all(
             messages.map((msg) => fetchMessageDetails(msg.id))
         );
 
-        return detailedMessages.filter(Boolean);
+        return {
+            messages: detailedMessages.filter(Boolean),
+            nextPageToken
+        };
     } catch (error) {
         console.error("Error fetching messages:", error);
-        return [];
+        return { messages: [], nextPageToken: null };
     }
-
 };

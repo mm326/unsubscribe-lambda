@@ -9,10 +9,8 @@ import io.micronaut.http.client.annotation.Client;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
-import serveless.unsubscribe.lambda.config.GmailConfig;
 import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
-import serveless.unsubscribe.lambda.service.UriParser;
 
 import java.net.URI;
 
@@ -27,24 +25,33 @@ public class GmailHttpClient {
         this.httpClient = httpClient;
     }
 
-    public Mono<MailList> fetchMessages(String token) {
+    public Mono<MailList> fetchMessages(String token, String pageToken) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
+                .queryParam("labelIds", "INBOX")
+                .queryParam("maxResults", 10)
+                .queryParam("pageToken", pageToken)
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making http request to list messages api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req);
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         MailList mailList = httpClient.toBlocking().exchange(req).getBody(MailList.class).get();
         return Mono.just(mailList);
     }
 
     public Mono<Message> fetchMessage(String id, String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
+                .queryParam("format", "metadata")
+                .queryParam("metadataHeaders", "Received")
+                .queryParam("metadataHeaders", "Date")
+                .queryParam("metadataHeaders", "Subject")
+                .queryParam("metadataHeaders", "From")
+                .queryParam("metadataHeaders", "List-Unsubscribe")
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making http request to message api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req);
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         Message message = httpClient.toBlocking().exchange(req).getBody(Message.class).get();
         return Mono.just(message);
     }

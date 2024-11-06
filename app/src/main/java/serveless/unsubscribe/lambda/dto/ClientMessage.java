@@ -9,15 +9,15 @@ public class ClientMessage {
     private String id;
     private String snippet;
     private String from;
-    private String received;
+    private String date;
     private String subject;
     private String url;
 
-    public ClientMessage(String id, String snippet, String from, String received, String subject, String url) {
+    public ClientMessage(String id, String snippet, String from, String date, String subject, String url) {
         this.id = id;
         this.snippet = snippet;
         this.from = from;
-        this.received = received;
+        this.date = date;
         this.subject = subject;
         this.url = url;
     }
@@ -36,8 +36,8 @@ public class ClientMessage {
         return from;
     }
 
-    public String getReceived() {
-        return received;
+    public String getDate() {
+        return date;
     }
 
     public String getSubject() {
