@@ -1,47 +1,58 @@
 import { Box, Table, Thead, Tbody, Tr, Th, Td, Button, Flex, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { fetchMessages, unsubscribeMessage } from '../services/api.js';
 
 export default function MailTableComponent() {
     const [messages, setMessages] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [nextPageToken, setNextPageToken] = useState(null);
+    const [pageTokens, setPageTokens] = useState([null]);
     const [isLastPage, setIsLastPage] = useState(false);
-
-    const entriesPerPage = 10;
+    const cache = useRef({});
 
     useEffect(() => {
         loadMessages();
     }, []);
 
-    const loadMessages = async (pageToken = null) => {
-        const { messages: newMessages, nextPageToken: newNextPageToken } = await fetchMessages(pageToken);
+    const loadMessages = async (pageToken = null, page = 1) => {
+        if (cache.current[page]) {
+            const { messages: cachedMessages, nextPageToken: cachedToken } = cache.current[page];
+            setMessages(cachedMessages);
+            setNextPageToken(cachedToken);
+            setIsLastPage(!cachedToken);
+            return;
+        }
 
+        const { messages: newMessages, nextPageToken: newNextPageToken } = await fetchMessages(pageToken);
+        cache.current[page] = { messages: newMessages, nextPageToken: newNextPageToken };
         setMessages(newMessages);
         setNextPageToken(newNextPageToken);
-        setIsLastPage(!newNextPageToken); // If no next page token, this is the last page
+        setIsLastPage(!newNextPageToken);
     };
 
     const handleUnsubscribe = async (messageUrl) => {
         const success = await unsubscribeMessage(messageUrl);
         if (success) {
             console.log("Message unsubscribed successfully", success);
-            // Optionally refresh messages here if needed
         }
     };
 
     const handlePageChange = (isNext) => {
         if (isNext && nextPageToken) {
-            loadMessages(nextPageToken);
-            setCurrentPage(currentPage + 1);
+            setPageTokens([...pageTokens, nextPageToken]);
+            const newPage = currentPage + 1;
+            loadMessages(nextPageToken, newPage);
+            setCurrentPage(newPage);
         } else if (!isNext && currentPage > 1) {
-            // Load the previous page; Implement your logic if you have page history
-            setCurrentPage(currentPage - 1);
+            const previousPage = currentPage - 1;
+            const previousPageToken = pageTokens[previousPage - 1];
+            loadMessages(previousPageToken, previousPage);
+            setCurrentPage(previousPage);
         }
     };
 
     return (
-        <Box borderWidth="1px" borderRadius="lg" overflow="hidden" bg="white" p={4}>
+        <Box borderWidth="1px" borderRadius="lg" overflow="hidden" bg="white" p={4} maxWidth="80%" mx="auto">
             <Table variant="simple" colorScheme="gray">
                 <Thead bg="gray.100">
                     <Tr>

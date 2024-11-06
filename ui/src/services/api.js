@@ -1,6 +1,12 @@
 import axios from 'axios';
 import Cookies from 'js-cookie'
+import { formatDistanceToNow } from 'date-fns';
+
 const API_URL = 'http://localhost:8080/unsubscribe';
+
+function timeAgo(dateString) {
+    return formatDistanceToNow(new Date(dateString), { addSuffix: true });
+}
 
 const parseEmail = (from) => {
     const fromPattern = /(.+?)\s+<(.+?)>/; // Regex to match "Name <email>"
@@ -13,28 +19,6 @@ const parseEmail = (from) => {
         };
     }
     return { name: null, email: null }; // Return nulls if no match found
-};
-
-const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const secondsDiff = Math.floor((now - date) / 1000);
-
-    if (secondsDiff < 60) {
-        return `${secondsDiff} seconds ago`;
-    } else if (secondsDiff < 3600) { // less than an hour
-        const minutes = Math.floor(secondsDiff / 60);
-        return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
-    } else if (secondsDiff < 86400) { // less than a day
-        const hours = Math.floor(secondsDiff / 3600);
-        return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
-    } else if (secondsDiff < 604800) { // less than a week
-        const days = Math.floor(secondsDiff / 86400);
-        return `${days} day${days !== 1 ? 's' : ''} ago`;
-    } else { // one week or more
-        const weeks = Math.floor(secondsDiff / 604800);
-        return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
-    }
 };
 
 export const unsubscribeMessage = async (messageUrl) => {
@@ -66,7 +50,7 @@ export const fetchMessageDetails = async (id) => {
 
         // Use the parseEmail function to split the `from` field
         const { name, email } = parseEmail(data.from);
-        const formattedReceivedDate = formatDate(data.received);
+        const formattedReceivedDate = timeAgo(data.date);
         return {
             id: data.id,
             snippet: data.snippet,
