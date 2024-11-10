@@ -2,6 +2,7 @@ import axios from 'axios';
 import Cookies from 'js-cookie'
 import { formatDistanceToNow } from 'date-fns';
 
+
 const API_URL = 'http://localhost:8080/unsubscribe';
 
 function timeAgo(dateString) {
@@ -20,6 +21,15 @@ const parseEmail = (from) => {
     }
     return { name: null, email: null }; // Return nulls if no match found
 };
+
+const emailToWebsite = (email) => {
+    if (email) {
+        const domain = email.split('@')[1];
+        return `https://${domain}`;
+    }
+};
+
+
 
 export const unsubscribeMessage = async (messageUrl) => {
     try {
@@ -59,6 +69,7 @@ export const fetchMessageDetails = async (id) => {
             received: formattedReceivedDate,
             subject: data.subject,
             url: data.url,
+            logo: `https://www.google.com/s2/favicons?sz=64&domain=${emailToWebsite(email)}`
         };
     } catch (error) {
         console.error("Error fetching message details:", error);

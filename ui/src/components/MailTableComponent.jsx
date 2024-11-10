@@ -1,6 +1,7 @@
 import { Box, Table, Thead, Tbody, Tr, Th, Td, Button, Flex, Text } from "@chakra-ui/react";
 import { useEffect, useState, useRef } from "react";
 import { fetchMessages, unsubscribeMessage } from '../services/api.js';
+import { ImageCircular } from "../components/ImageCircular";
 
 export default function MailTableComponent() {
     const [messages, setMessages] = useState([]);
@@ -66,9 +67,12 @@ export default function MailTableComponent() {
                     {messages.map((message) => (
                         <Tr key={message.id} borderBottom="1px solid" borderColor="gray.200">
                             <Td>
-                                <Text fontWeight="bold" color="black">
-                                    {message.from}
-                                </Text>
+                                <Flex align="center">
+                                    <ImageCircular src={message.logo} />
+                                    <Text fontWeight="bold" color="black" ml={2}>
+                                        {message.from}
+                                    </Text>
+                                </Flex>
                                 <Text fontSize="sm" color="gray.500">
                                     {message.email}
                                 </Text>
