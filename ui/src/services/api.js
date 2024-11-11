@@ -51,6 +51,7 @@ export const unsubscribeMessage = async (messageUrl) => {
 
 export const fetchMessageDetails = async (id) => {
     try {
+        // Fetch message details
         const response = await axios.get(`${API_URL}/${id}`, {
             headers: {
                 Authorization: `Bearer ${Cookies.get('access_token')}`
@@ -58,18 +59,33 @@ export const fetchMessageDetails = async (id) => {
         });
         const data = response.data;
 
-        // Use the parseEmail function to split the `from` field
+        // Parse the `from` field to get name and email
         const { name, email } = parseEmail(data.from);
         const formattedReceivedDate = timeAgo(data.date);
+
+        // Make an additional request to the unsubscribe API to get `numberOfEmails`
+        const unsubscribeResponse = await axios.get(`${API_URL}/num`, {
+            headers: {
+                Authorization: `Bearer ${Cookies.get('access_token')}`
+            },
+            params: {
+                q: 'from:'+email
+            }
+        });
+
+        const numberOfEmails = unsubscribeResponse.data || 0; // Fallback to 0 if number isn't returned
+
+        // Return the structured message details with numberOfEmails
         return {
             id: data.id,
-            snippet: data.snippet,
-            from: name, // Set the name
-            email: email, // Set the email
+            snippet: data.snippet.length > 100 ? data.snippet.slice(0, 100) + '...' : data.snippet,
+            from: name,
+            email: email,
             received: formattedReceivedDate,
             subject: data.subject,
             url: data.url,
-            logo: `https://www.google.com/s2/favicons?sz=64&domain=${emailToWebsite(email)}`
+            logo: `https://www.google.com/s2/favicons?sz=64&domain=${emailToWebsite(email)}`,
+            numberOfEmails: numberOfEmails
         };
     } catch (error) {
         console.error("Error fetching message details:", error);

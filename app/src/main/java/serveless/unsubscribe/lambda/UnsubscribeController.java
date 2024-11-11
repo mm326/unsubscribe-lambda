@@ -46,6 +46,14 @@ public class UnsubscribeController {
                 .fetchMessages(headers.get("Authorization"), pageToken);
     }
 
+    @Get("/num")
+    @Status(HttpStatus.ACCEPTED)
+    public Publisher<Integer> getMessagesFrom(HttpHeaders headers, @QueryValue("q") String from) {
+        LOGGER.info("making request for list API with q parameter");
+        return gmailHttpClient
+                .fetchMessagesFrom(headers.get("Authorization"), from);
+    }
+
     @Get("/{id}")
     @Status(HttpStatus.ACCEPTED)
     public Publisher<ClientMessage> getMessage(String id, HttpHeaders headers) {

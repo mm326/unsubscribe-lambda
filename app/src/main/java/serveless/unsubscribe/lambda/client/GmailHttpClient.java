@@ -39,6 +39,38 @@ public class GmailHttpClient {
         return Mono.just(mailList);
     }
 
+    public Mono<Integer> fetchMessagesFrom(String token, String from) {
+        int totalMessageCount = 0;
+        String nextPageToken = null;
+
+        do {
+            URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
+                    .queryParam("labelIds", "INBOX")
+                    .queryParam("q", from)
+                    .queryParam("pageToken", nextPageToken)
+                    .build();
+
+            HttpRequest<?> request = HttpRequest.GET(uri)
+                    .header(HttpHeaders.AUTHORIZATION, token);
+
+            LOGGER.info("Making HTTP request to list messages with query param '{}', token '{}', and pageToken '{}'",
+                    from, token, nextPageToken);
+
+            MailList mailList = httpClient.toBlocking().exchange(request).getBody(MailList.class)
+                    .orElseThrow(() -> new RuntimeException("Failed to fetch mail list"));
+
+            // Accumulate the count of messages from each page
+            totalMessageCount += mailList.getMessages().size();
+
+            // Update nextPageToken, if present
+            nextPageToken = mailList.getNextPageToken();
+
+        } while (nextPageToken != null && !nextPageToken.isEmpty());
+
+        return Mono.just(totalMessageCount);
+    }
+
+
     public Mono<Message> fetchMessage(String id, String token) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
                 .queryParam("format", "metadata")
