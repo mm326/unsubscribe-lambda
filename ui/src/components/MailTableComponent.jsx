@@ -4,40 +4,61 @@ import { fetchMessages, unsubscribeMessage } from '../services/api.js';
 import { ImageCircular } from "./ImageCircular.jsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLink, faSort } from "@fortawesome/free-solid-svg-icons";
-import Fuse from "fuse.js"; // For fuzzy search
+import Fuse from "fuse.js";
 
 export default function MailTableComponent() {
     const [messages, setMessages] = useState([]);
-    const [filteredMessages, setFilteredMessages] = useState([]); // For displaying filtered results
+    const [filteredMessages, setFilteredMessages] = useState([]);
     const [selectedMessages, setSelectedMessages] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [nextPageToken, setNextPageToken] = useState(null);
     const [pageTokens, setPageTokens] = useState([null]);
     const [isLastPage, setIsLastPage] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
-    const [sortBy, setSortBy] = useState({ field: null, ascending: true }); // Sorting state with field and direction
+    const [sortBy, setSortBy] = useState({ field: null, ascending: true });
     const cache = useRef({});
+    const isInitialSession = useRef(true);
 
+    // Clear cache on full refresh (initial mount)
     useEffect(() => {
+        cache.current = {};
         loadMessages();
     }, []);
 
     const loadMessages = async (pageToken = null, page = 1) => {
-        if (cache.current[page]) {
+        // If cached data exists for the page and it’s not the first session load, use cached data
+        if (cache.current[page] && !isInitialSession.current) {
             const { messages: cachedMessages, nextPageToken: cachedToken } = cache.current[page];
             setMessages(cachedMessages);
-            setFilteredMessages(cachedMessages); // Set initially displayed results
+            setFilteredMessages(cachedMessages);
             setNextPageToken(cachedToken);
             setIsLastPage(!cachedToken);
             return;
         }
 
+        // If no cache for the page or it’s the initial session load, make a network call
         const { messages: newMessages, nextPageToken: newNextPageToken } = await fetchMessages(pageToken);
         cache.current[page] = { messages: newMessages, nextPageToken: newNextPageToken };
         setMessages(newMessages);
-        setFilteredMessages(newMessages); // Set initially displayed results
+        setFilteredMessages(newMessages);
         setNextPageToken(newNextPageToken);
         setIsLastPage(!newNextPageToken);
+        isInitialSession.current = false; // Disable first-load cache usage
+    };
+
+    const handlePageChange = async (isNext) => {
+        const newPage = isNext ? currentPage + 1 : currentPage - 1;
+        const newPageToken = pageTokens[newPage - 1] || nextPageToken;
+
+        setCurrentPage(newPage);
+        setPageTokens((tokens) => {
+            const updatedTokens = [...tokens];
+            updatedTokens[newPage - 1] = newNextPageToken;
+            return updatedTokens;
+        });
+
+        // Load messages from cache or network based on the above loadMessages logic
+        await loadMessages(newPageToken, newPage);
     };
 
     const handleSearch = (term) => {
@@ -62,6 +83,30 @@ export default function MailTableComponent() {
 
         setFilteredMessages(sortedMessages);
         setSortBy({ field, ascending: isAscending });
+    };
+
+    const handleSelectMessage = (id) => {
+        setSelectedMessages((prevSelected) =>
+            prevSelected.includes(id)
+                ? prevSelected.filter((messageId) => messageId !== id)
+                : [...prevSelected, id]
+        );
+    };
+
+    const handleUnsubscribeSelected = async () => {
+        for (const messageId of selectedMessages) {
+            await unsubscribeMessage(messageId);
+        }
+        setSelectedMessages([]);
+        loadMessages();
+    };
+
+    const handleSelectAll = () => {
+        setSelectedMessages(filteredMessages.map((message) => message.id));
+    };
+
+    const handleDeselectAll = () => {
+        setSelectedMessages([]);
     };
 
     return (
@@ -93,10 +138,10 @@ export default function MailTableComponent() {
                                         </MenuButton>
                                     </Tooltip>
                                     <MenuList>
-                                        <MenuItem onClick={() => handleSort("received", true)}>Date: Oldest to Newest</MenuItem>
-                                        <MenuItem onClick={() => handleSort("received", false)}>Date: Newest to Oldest</MenuItem>
-                                        <MenuItem onClick={() => handleSort("numberOfEmails", true)}>Emails: Low to High</MenuItem>
-                                        <MenuItem onClick={() => handleSort("numberOfEmails", false)}>Emails: High to Low</MenuItem>
+                                        <MenuItem onClick={() => handleSort("received")}>Date: Oldest to Newest</MenuItem>
+                                        <MenuItem onClick={() => handleSort("received")}>Date: Newest to Oldest</MenuItem>
+                                        <MenuItem onClick={() => handleSort("numberOfEmails")}>Subscriptions: Low to High</MenuItem>
+                                        <MenuItem onClick={() => handleSort("numberOfEmails")}>Subscriptions: High to Low</MenuItem>
                                     </MenuList>
                                 </Menu>
                             </Flex>
@@ -132,7 +177,7 @@ export default function MailTableComponent() {
                                         onClick={() => handleUnsubscribe(message.url)}
                                         leftIcon={<Icon as={FontAwesomeIcon} icon={faLink} color="white" />}
                                     >
-                                        <Text color="white" fontSize="sm">Unsubscribe</Text>
+                                        Unsubscribe
                                     </Button>
                                 </Flex>
                             </Td>
@@ -160,7 +205,7 @@ export default function MailTableComponent() {
                 </Button>
             </Flex>
             <Flex justifyContent="flex-end" mt={4} gap={2}>
-                <Button colorScheme="red">Unsubscribe All</Button>
+                <Button colorScheme="red" onClick={handleUnsubscribeSelected}>Unsubscribe Selected</Button>
             </Flex>
         </Box>
     );
