@@ -20,7 +20,7 @@ micronaut:
             - DELETE
             - HEAD
           allowed-origins:
-            - http://localhost:5173
+            - '*'
           allowed-headers:
             - Content-Type
             - Authorization

@@ -13,13 +13,20 @@ public class ClientMessage {
     private String subject;
     private String url;
 
-    public ClientMessage(String id, String snippet, String from, String date, String subject, String url) {
+    private int count;
+
+    public ClientMessage(String id, String snippet, String from, String date, String subject, String url, int count) {
         this.id = id;
         this.snippet = snippet;
         this.from = from;
         this.date = date;
         this.subject = subject;
         this.url = url;
+        this.count = count;
+    }
+
+    public ClientMessage(String id, String snippet, String from, String date, String subject, String url) {
+        new ClientMessage(id, snippet, from, date, subject, url,0);
     }
 
     private ClientMessage() {}
@@ -46,5 +53,9 @@ public class ClientMessage {
 
     public String getUrl() {
         return url;
+    }
+
+    public int getCount() {
+        return count;
     }
 }

@@ -36,6 +36,7 @@ public class GmailHttpClient {
         LOGGER.info("Making http request to list messages api {} with token {} and full req {}",
                 req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         MailList mailList = httpClient.toBlocking().exchange(req).getBody(MailList.class).get();
+        LOGGER.info("MailList {}", mailList);
         return Mono.just(mailList);
     }
 
@@ -85,7 +86,25 @@ public class GmailHttpClient {
         LOGGER.info("Making http request to message api {} with token {} and full req {}",
                 req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         Message message = httpClient.toBlocking().exchange(req).getBody(Message.class).get();
+
         return Mono.just(message);
+    }
+
+    public Mono<Void> deleteMessage(String id, String token) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
+                .build();
+        HttpRequest<?> req = HttpRequest.DELETE(uri)
+                .header(HttpHeaders.AUTHORIZATION, token);
+        LOGGER.info("Making http request to delete message api {} with token {} and full req {}",
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
+        int status = httpClient.toBlocking().exchange(req).status().getCode();
+        if (status >= 200 && status <= 210) {
+            LOGGER.info("Succeeded http request to {}", req.getUri().toString());
+        } else {
+            LOGGER.error("Failed to delete message api {} with token {} and status {}",
+                    req.getUri().toString(), req.getHeaders().get("Authorization"), status);
+        }
+        return Mono.empty();
     }
 }
 

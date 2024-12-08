@@ -1,12 +1,13 @@
 package serveless.unsubscribe.lambda.service;
 
 import jakarta.inject.Singleton;
+import org.reactivestreams.Publisher;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
-import serveless.unsubscribe.lambda.dto.ClientMessage;
-import serveless.unsubscribe.lambda.dto.Header;
-import serveless.unsubscribe.lambda.dto.Message;
+import serveless.unsubscribe.lambda.dto.*;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 
@@ -27,12 +28,21 @@ public class GmailService {
                 .map(this::parseMessage);
     }
 
+    public Publisher<Void> deleteClientMessage(String id, String authorization) {
+        return gmailHttpClient
+                .deleteMessage(id, authorization);
+    }
+
     private ClientMessage parseMessage(Message message) {
+        return parseMessageWithCount(message, 0);
+    }
+
+    private ClientMessage parseMessageWithCount(Message message, int count) {
         String from = getValueFromHeader(message, "From");
         String date = getValueFromHeader(message, "Date");
         String subject = getValueFromHeader(message, "Subject");
         String unsubscribeHeaderUrl = getListUnsubscribeHeader(message);
-        return new ClientMessage(message.getId(), decodeHtmlEntities(message.getSnippet()), from, date, subject, unsubscribeHeaderUrl);
+        return new ClientMessage(message.getId(), decodeHtmlEntities(message.getSnippet()), from, date, subject, unsubscribeHeaderUrl, count);
     }
 
     private String getListUnsubscribeHeader(Message message) {
@@ -55,7 +65,7 @@ public class GmailService {
                 .findFirst().orElse("Unknown");
     }
 
-    public static String decodeHtmlEntities(String input) {
+    private static String decodeHtmlEntities(String input) {
         // Replace common HTML entities
         return input
                 .replace("&#39;", "'")  // Decode &#39; to '
@@ -64,4 +74,46 @@ public class GmailService {
                 .replace("&lt;", "<")     // Decode &lt; to <
                 .replace("&gt;", ">");    // Decode &gt; to >
     }
+
+    public Flux<ClientMessage> getMessages(String authorization, String pageToken) {
+        return gmailHttpClient
+                .fetchMessages(authorization, pageToken)
+                .doOnNext(m -> System.out.println(m.getMessages()))
+                .flatMapMany(mailList -> getMessagesFromMailList(mailList.getMessages(), authorization));
+    }
+
+    private Flux<ClientMessage> getMessagesFromMailList(List<MessageList> messageList, String authorization) {
+        return Flux.fromIterable(messageList)
+                .flatMap(m ->
+                        gmailHttpClient.fetchMessage(m.id(), authorization)
+                                .onErrorResume(e -> {
+                                    // Log the error and return a fallback
+                                    System.err.println("Error fetching message: " + e.getMessage());
+                                    return Mono.empty(); // or return a default message
+                                })
+                )
+                .flatMap(m -> {
+                    // Handle errors in the second fetch
+                    try {
+                        int messageCount = gmailHttpClient
+                                .fetchMessagesFrom(authorization, parseFromKey(getValueFromHeader(m, "From")))
+                                .block();
+                        return Mono.just(parseMessageWithCount(m, messageCount));
+                    } catch (Exception e) {
+                        // Log the error and skip processing this message
+                        System.err.println("Error fetching messages count or parsing: " + e.getMessage());
+                        return Mono.empty();
+                    }
+                })
+                .onErrorContinue((e, obj) -> {
+                    // Log any additional errors
+                    System.err.println("Error processing object: " + obj + " - " + e.getMessage());
+                });
+    }
+
+
+    private String parseFromKey(String from) {
+        return from.substring(from.indexOf("<") + 1, from.indexOf(">"));
+    }
+
 }

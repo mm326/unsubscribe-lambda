@@ -38,6 +38,14 @@ public class UnsubscribeController {
        return marketingHttpClient.unsubscribe(url);
     }
 
+    @Delete("/{id}")
+    @Status(HttpStatus.ACCEPTED)
+    public Publisher<Void> deleteMessage(String id, HttpHeaders headers) {
+        LOGGER.info("making request for delete message API for id {}", id);
+        return gmailService
+                .deleteClientMessage(id, headers.get("Authorization"));
+    }
+
     @Get
     @Status(HttpStatus.ACCEPTED)
     public Publisher<MailList> getMessages(HttpHeaders headers, @QueryValue("pageToken") String pageToken) {
@@ -57,14 +65,14 @@ public class UnsubscribeController {
     @Get("/{id}")
     @Status(HttpStatus.ACCEPTED)
     public Publisher<ClientMessage> getMessage(String id, HttpHeaders headers) {
-        LOGGER.info("making request for message API for id {}", id);
+        LOGGER.info("making request for get message API for id {}", id);
         return gmailService
                 .getClientMessage(id, headers.get("Authorization"));
     }
 
     @Error(exception = Exception.class)
     public HttpResponse<Void> catchAllExceptionHandler(HttpRequest<?> request) {
-        LOGGER.error("Incoming request {} failed", request.getUri());
+        LOGGER.error("Incoming request {} failed with method {}", request.getUri(), request.getMethod());
         return HttpResponse.<Void> badRequest();
     }
 
