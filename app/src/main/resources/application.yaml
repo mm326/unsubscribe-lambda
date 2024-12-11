@@ -20,7 +20,7 @@ micronaut:
             - DELETE
             - HEAD
           allowed-origins:
-            - '*'
+            - chrome-extension://ljpkkmhdockbdhoaamaokgmhjigpciig
           allowed-headers:
             - Content-Type
             - Authorization

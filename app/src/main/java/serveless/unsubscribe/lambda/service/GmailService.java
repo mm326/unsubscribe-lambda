@@ -8,6 +8,7 @@ import serveless.unsubscribe.lambda.client.GmailHttpClient;
 import serveless.unsubscribe.lambda.dto.*;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 
@@ -38,11 +39,24 @@ public class GmailService {
     }
 
     private ClientMessage parseMessageWithCount(Message message, int count) {
-        String from = getValueFromHeader(message, "From");
+        String name = getNameFromFromKey(message);
+        String email = getEmailFromFromKey(message);
         String date = getValueFromHeader(message, "Date");
         String subject = getValueFromHeader(message, "Subject");
         String unsubscribeHeaderUrl = getListUnsubscribeHeader(message);
-        return new ClientMessage(message.getId(), decodeHtmlEntities(message.getSnippet()), from, date, subject, unsubscribeHeaderUrl, count);
+        return new ClientMessage(message.getId(), decodeHtmlEntities(message.getSnippet()), name, email, date, subject, unsubscribeHeaderUrl, count);
+    }
+
+    private String getNameFromFromKey(Message message) {
+        return getHeaderValue(message, "From")
+                .map(m -> m.split("<")[0])
+                .findFirst().orElse("Unknown");
+    }
+
+    private String getEmailFromFromKey(Message message) {
+        return getHeaderValue(message, "From")
+                .map(m -> m.split("<")[1].replace("<", "").replace(">", ""))
+                .findFirst().orElse("Unknown");
     }
 
     private String getListUnsubscribeHeader(Message message) {
@@ -87,33 +101,47 @@ public class GmailService {
                 .flatMap(m ->
                         gmailHttpClient.fetchMessage(m.id(), authorization)
                                 .onErrorResume(e -> {
-                                    // Log the error and return a fallback
                                     System.err.println("Error fetching message: " + e.getMessage());
-                                    return Mono.empty(); // or return a default message
+                                    return Mono.empty();
                                 })
                 )
+                .collectMap(m -> parseFromKey(Objects.requireNonNull(safelyGetEmailFromHeader(m, "From")))) // Use the email as the key
+                .flatMapMany(map -> Flux.fromIterable(map.values())) // Only keep one message per email
                 .flatMap(m -> {
-                    // Handle errors in the second fetch
                     try {
                         int messageCount = gmailHttpClient
-                                .fetchMessagesFrom(authorization, parseFromKey(getValueFromHeader(m, "From")))
+                                .fetchMessagesFrom(authorization, parseFromKey(Objects.requireNonNull(safelyGetEmailFromHeader(m, "From"))))
                                 .block();
                         return Mono.just(parseMessageWithCount(m, messageCount));
                     } catch (Exception e) {
-                        // Log the error and skip processing this message
                         System.err.println("Error fetching messages count or parsing: " + e.getMessage());
                         return Mono.empty();
                     }
                 })
                 .onErrorContinue((e, obj) -> {
-                    // Log any additional errors
                     System.err.println("Error processing object: " + obj + " - " + e.getMessage());
                 });
+
+    }
+
+    private String safelyGetEmailFromHeader(Message message, String header) {
+        try {
+            return getValueFromHeader(message, header);
+        } catch (Exception e) {
+            System.err.println("Error extracting email from header: " + e.getMessage());
+            return null;
+        }
     }
 
 
+
     private String parseFromKey(String from) {
-        return from.substring(from.indexOf("<") + 1, from.indexOf(">"));
+        try {
+            return from.substring(from.indexOf("<") + 1, from.indexOf(">"));
+        } catch (Exception e) {
+            System.err.println("Error extracting email from header: " + e.getMessage());
+            return null;
+        }
     }
 
 }
