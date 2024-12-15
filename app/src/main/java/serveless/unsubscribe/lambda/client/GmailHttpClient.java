@@ -13,6 +13,7 @@ import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
 
 import java.net.URI;
+import java.util.List;
 
 @Singleton
 public class GmailHttpClient {
@@ -102,6 +103,42 @@ public class GmailHttpClient {
             LOGGER.info("Succeeded http request to {}", req.getUri().toString());
         } else {
             LOGGER.error("Failed to delete message api {} with token {} and status {}",
+                    req.getUri().toString(), req.getHeaders().get("Authorization"), status);
+        }
+        return Mono.empty();
+    }
+
+    public Mono<Void> batchDeleteMessages (String token, List<String> ids) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/batchDelete")
+                .build();
+        String idsToDelete = "{ \"ids\": [\"" + String.join("\", \"", ids) + "\"] }";
+        HttpRequest<?> req = HttpRequest.POST(uri, idsToDelete)
+                .header(HttpHeaders.AUTHORIZATION, token);
+        LOGGER.info("Making http request to batch delete api {} with token {} and full req {}",
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters().get("ids"));
+        int status = httpClient.toBlocking().exchange(req).status().getCode();
+        if (status >= 200 && status <= 210) {
+            LOGGER.info("Succeeded http request to {}", req.getUri().toString());
+        } else {
+            LOGGER.error("Failed to delete message api {} with token {} and status {}",
+                    req.getUri().toString(), req.getHeaders().get("Authorization"), status);
+        }
+        return Mono.empty();
+    }
+
+    public Mono<Void> batchArchive (String token, List<String> ids) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify")
+                .build();
+        String idsToArchive = "{ \"ids\": [\"" + String.join("\", \"", ids) + "\"], \"removeLabelIds\": [\"INBOX\"] }";
+        HttpRequest<?> req = HttpRequest.POST(uri, idsToArchive)
+                .header(HttpHeaders.AUTHORIZATION, token);
+        LOGGER.info("Making http request to archive archive api {} with token {} and full req {}",
+                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters().get("removeLabelIds"));
+        int status = httpClient.toBlocking().exchange(req).status().getCode();
+        if (status >= 200 && status <= 210) {
+            LOGGER.info("Succeeded http request to {}", req.getUri().toString());
+        } else {
+            LOGGER.error("Failed to archive message api {} with token {} and status {}",
                     req.getUri().toString(), req.getHeaders().get("Authorization"), status);
         }
         return Mono.empty();

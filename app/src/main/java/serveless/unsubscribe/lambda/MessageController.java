@@ -16,6 +16,8 @@ import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
 import serveless.unsubscribe.lambda.service.GmailService;
 
+import java.util.List;
+
 @Controller("/messages")
 public class MessageController {
 
@@ -34,15 +36,25 @@ public class MessageController {
     @Get
     @Status(HttpStatus.ACCEPTED)
     public Publisher<ClientMessage> getMessages(HttpHeaders headers) {
-        LOGGER.info("making request for messages API");
+        LOGGER.info("making GET request for messages API");
         return gmailService
                 .getMessages(headers.get("Authorization"), "");
     }
 
-    @Error(exception = Exception.class)
-    public HttpResponse<Void> catchAllExceptionHandler(HttpRequest<?> request) {
-        LOGGER.error("Incoming request {} failed with method {}", request.getUri(), request.getMethod());
-        return HttpResponse.<Void> badRequest();
+    @Post("/delete")
+    @Status(HttpStatus.ACCEPTED)
+    public Publisher<Void> batchDelete(HttpHeaders headers,  @QueryValue("ids") List<String> ids) {
+        LOGGER.info("making batch DELETE for messages API");
+        return gmailHttpClient
+                .batchDeleteMessages(headers.get("Authorization"), ids);
+    }
+
+    @Post("/archive")
+    @Status(HttpStatus.ACCEPTED)
+    public Publisher<Void> batchArchive(HttpHeaders headers,  @QueryValue("removeLabelIds") List<String> ids) {
+        LOGGER.info("making batch ARCHIVE for messages API {}" , ids);
+        return gmailHttpClient
+                .batchArchive(headers.get("Authorization"), ids);
     }
 
 }
