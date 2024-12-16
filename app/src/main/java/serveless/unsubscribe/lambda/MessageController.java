@@ -43,18 +43,18 @@ public class MessageController {
 
     @Post("/delete")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Void> batchDelete(HttpHeaders headers,  @QueryValue("ids") List<String> ids) {
+    public Publisher<Void> batchDelete(HttpHeaders headers,  @QueryValue("from") String from) {
         LOGGER.info("making batch DELETE for messages API");
         return gmailHttpClient
-                .batchDeleteMessages(headers.get("Authorization"), ids);
+                .batchDeleteMessages(headers.get("Authorization"), from);
     }
 
     @Post("/archive")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Void> batchArchive(HttpHeaders headers,  @QueryValue("removeLabelIds") List<String> ids) {
-        LOGGER.info("making batch ARCHIVE for messages API {}" , ids);
+    public Publisher<Void> batchArchive(HttpHeaders headers, @QueryValue("from") String from) {
+        LOGGER.info("making batch ARCHIVE for messages API {}" , from);
         return gmailHttpClient
-                .batchArchive(headers.get("Authorization"), ids);
+                .batchArchiveMessages(headers.get("Authorization"), from);
     }
 
 }

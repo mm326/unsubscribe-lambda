@@ -13,6 +13,7 @@ import serveless.unsubscribe.lambda.dto.MailList;
 import serveless.unsubscribe.lambda.dto.Message;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
@@ -40,6 +41,72 @@ public class GmailHttpClient {
         LOGGER.info("MailList {}", mailList);
         return Mono.just(mailList);
     }
+
+    private HttpRequest<?> buildRequest(String token, String from, String nextPageToken) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
+                .queryParam("labelIds", "INBOX")
+                .queryParam("q", "from:"+from)
+                .queryParam("pageToken", nextPageToken)
+                .build();
+
+        return HttpRequest.GET(uri)
+                .header(HttpHeaders.AUTHORIZATION, token);
+    }
+
+    public Mono<Integer> getTotalMessageCount(String token, String from) {
+        return Mono.fromCallable(() -> {
+            int totalCount = 0;
+            String nextPageToken = null;
+
+            do {
+                HttpRequest<?> request = buildRequest(token, from, nextPageToken);
+
+                LOGGER.info("Fetching total message count for query param '{}', token '{}', pageToken '{}'", from, token, nextPageToken);
+
+                MailList mailList = httpClient.toBlocking().exchange(request).getBody(MailList.class)
+                        .orElseThrow(() -> new RuntimeException("Failed to fetch mail list"));
+
+                // Add result size estimate for the current page
+                totalCount += mailList.getResultSizeEstimate();
+
+                // Update the nextPageToken
+                nextPageToken = mailList.getNextPageToken();
+
+            } while (nextPageToken != null && !nextPageToken.isEmpty());
+
+            return totalCount;
+        });
+    }
+
+
+    public List<String> getAllMessageIds(String token, String from) {
+        List<String> messageIds = new ArrayList<>();
+        String nextPageToken = null;
+
+        do {
+            HttpRequest<?> request = buildRequest(token, from, nextPageToken);
+
+            LOGGER.info("Fetching message IDs for query param '{}', token '{}', pageToken '{}'", from, token, nextPageToken);
+
+            MailList mailList = httpClient.toBlocking().exchange(request).getBody(MailList.class)
+                    .orElseThrow(() -> new RuntimeException("Failed to fetch mail list"));
+
+            // Collect message IDs from the current page
+            if (mailList.getMessages() != null) {
+                mailList.getMessages().forEach(message -> messageIds.add(message.id()));
+            }
+
+            // Update the nextPageToken
+            nextPageToken = mailList.getNextPageToken();
+
+        } while (nextPageToken != null && !nextPageToken.isEmpty());
+
+        return messageIds;
+    }
+
+
+
+
 
     public Mono<Integer> fetchMessagesFrom(String token, String from) {
         int totalMessageCount = 0;
@@ -108,41 +175,42 @@ public class GmailHttpClient {
         return Mono.empty();
     }
 
-    public Mono<Void> batchDeleteMessages (String token, List<String> ids) {
-        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/batchDelete")
-                .build();
-        String idsToDelete = "{ \"ids\": [\"" + String.join("\", \"", ids) + "\"] }";
-        HttpRequest<?> req = HttpRequest.POST(uri, idsToDelete)
-                .header(HttpHeaders.AUTHORIZATION, token);
-        LOGGER.info("Making http request to batch delete api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters().get("ids"));
-        int status = httpClient.toBlocking().exchange(req).status().getCode();
-        if (status >= 200 && status <= 210) {
-            LOGGER.info("Succeeded http request to {}", req.getUri().toString());
-        } else {
-            LOGGER.error("Failed to delete message api {} with token {} and status {}",
-                    req.getUri().toString(), req.getHeaders().get("Authorization"), status);
+    private Mono<Void> batchModifyMessages(String token, String from, String labelOperation, List<String> labelIds, String operationName) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify").build();
+
+        List<String> ids = getAllMessageIds(token, from); // Assume getAllMessageIds returns a List<String>
+        if (ids.isEmpty()) {
+            LOGGER.info("No messages found for the query '{}'. Skipping {} operation.", from, operationName);
+            return Mono.empty();
         }
+
+        String requestBody = "{ \"ids\": [\"" + String.join("\", \"", ids) + "\"], \"" + labelOperation + "\": " + labelIds + " }";
+
+        HttpRequest<?> req = HttpRequest.POST(uri, requestBody)
+                .header(HttpHeaders.AUTHORIZATION, token);
+
+        LOGGER.info("Making HTTP request to {} for {} with token and request body: {}", req.getUri().toString(), operationName, requestBody);
+
+        int status = httpClient.toBlocking().exchange(req).status().getCode();
+
+        if (status >= 200 && status <= 210) {
+            LOGGER.info("Succeeded in {} operation on {}", operationName, req.getUri().toString());
+        } else {
+            LOGGER.error("Failed {} operation on {} with status {}", operationName, req.getUri().toString(), status);
+        }
+
         return Mono.empty();
     }
 
-    public Mono<Void> batchArchive (String token, List<String> ids) {
-        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify")
-                .build();
-        String idsToArchive = "{ \"ids\": [\"" + String.join("\", \"", ids) + "\"], \"removeLabelIds\": [\"INBOX\"] }";
-        HttpRequest<?> req = HttpRequest.POST(uri, idsToArchive)
-                .header(HttpHeaders.AUTHORIZATION, token);
-        LOGGER.info("Making http request to archive archive api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters().get("removeLabelIds"));
-        int status = httpClient.toBlocking().exchange(req).status().getCode();
-        if (status >= 200 && status <= 210) {
-            LOGGER.info("Succeeded http request to {}", req.getUri().toString());
-        } else {
-            LOGGER.error("Failed to archive message api {} with token {} and status {}",
-                    req.getUri().toString(), req.getHeaders().get("Authorization"), status);
-        }
-        return Mono.empty();
+    public Mono<Void> batchDeleteMessages(String token, String from) {
+        return batchModifyMessages(token, from, "addLabelIds", List.of("\"TRASH\""), "batch delete");
     }
+
+    public Mono<Void> batchArchiveMessages(String token, String from) {
+        return batchModifyMessages(token, from, "removeLabelIds", List.of("\"INBOX\", \"IMPORTANT\", \"UNREAD\""), "batch archive");
+    }
+
+
 }
 
 
