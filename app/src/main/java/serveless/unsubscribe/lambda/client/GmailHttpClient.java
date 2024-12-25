@@ -9,8 +9,8 @@ import io.micronaut.http.client.annotation.Client;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
-import serveless.unsubscribe.lambda.dto.MailList;
-import serveless.unsubscribe.lambda.dto.Message;
+import serveless.unsubscribe.lambda.dto.gmail.MailList;
+import serveless.unsubscribe.lambda.dto.gmail.Message;
 
 import java.net.URI;
 import java.util.ArrayList;

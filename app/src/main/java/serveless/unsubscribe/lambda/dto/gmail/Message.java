@@ -1,4 +1,4 @@
-package serveless.unsubscribe.lambda.dto;
+package serveless.unsubscribe.lambda.dto.gmail;
 
 import io.micronaut.serde.annotation.Serdeable;
 import java.util.List;

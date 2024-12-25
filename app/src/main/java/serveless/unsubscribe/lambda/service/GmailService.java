@@ -5,7 +5,10 @@ import org.reactivestreams.Publisher;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
-import serveless.unsubscribe.lambda.dto.*;
+import serveless.unsubscribe.lambda.dto.gmail.ClientMessage;
+import serveless.unsubscribe.lambda.dto.gmail.Header;
+import serveless.unsubscribe.lambda.dto.gmail.Message;
+import serveless.unsubscribe.lambda.dto.gmail.MessageList;
 
 import java.util.List;
 import java.util.Objects;

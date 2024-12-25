@@ -1,4 +1,4 @@
-package serveless.unsubscribe.lambda;
+package serveless.unsubscribe.lambda.controllers;
 
 import io.micronaut.http.*;
 import io.micronaut.http.annotation.Controller;
@@ -12,8 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import serveless.unsubscribe.lambda.client.GmailHttpClient;
 import serveless.unsubscribe.lambda.client.MarketingHttpClient;
-import serveless.unsubscribe.lambda.dto.ClientMessage;
-import serveless.unsubscribe.lambda.dto.MailList;
+import serveless.unsubscribe.lambda.dto.gmail.ClientMessage;
+import serveless.unsubscribe.lambda.dto.gmail.MailList;
 import serveless.unsubscribe.lambda.service.GmailService;
 
 @Controller("/unsubscribe")
