@@ -93,10 +93,7 @@ public class GmailService {
     }
 
     public Flux<ClientMessage> getMessages(String authorization, String pageToken) {
-        return gmailHttpClient
-                .fetchMessages(authorization, pageToken)
-                .doOnNext(m -> System.out.println(m.getMessages()))
-                .flatMapMany(mailList -> getMessagesFromMailList(mailList.getMessages(), authorization));
+        return null;
     }
 
     private Flux<ClientMessage> getMessagesFromMailList(List<MessageList> messageList, String authorization) {

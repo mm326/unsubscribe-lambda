@@ -1,16 +1,17 @@
 package serveless.unsubscribe.lambda.client;
 
 import io.micronaut.http.HttpHeaders;
+import io.micronaut.http.MutableHttpRequest;
 import io.micronaut.http.uri.UriBuilder;
 import jakarta.inject.Singleton;
 import io.micronaut.http.HttpRequest;
 import io.micronaut.http.client.HttpClient;
 import io.micronaut.http.client.annotation.Client;
+import org.reactivestreams.Publisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
-import serveless.unsubscribe.lambda.dto.gmail.MailList;
-import serveless.unsubscribe.lambda.dto.gmail.Message;
+import serveless.unsubscribe.lambda.dto.gmail.*;
 
 import java.net.URI;
 import java.util.ArrayList;
@@ -27,19 +28,39 @@ public class GmailHttpClient {
         this.httpClient = httpClient;
     }
 
-    public Mono<MailList> fetchMessages(String token, String pageToken) {
+    public Publisher<MailList> fetchMessages(String token, String pageToken) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
-                .queryParam("labelIds", "INBOX")
-                .queryParam("maxResults", 200)
+                .queryParam("labelIds", "INBOX", "CATEGORY_PROMOTIONS")
                 .queryParam("pageToken", pageToken)
                 .build();
         HttpRequest<?> req = HttpRequest.GET(uri)
                 .header(HttpHeaders.AUTHORIZATION, token);
-        LOGGER.info("Making http request to list messages api {} with token {} and full req {}",
-                req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
-        MailList mailList = httpClient.toBlocking().exchange(req).getBody(MailList.class).get();
-        LOGGER.info("MailList {}", mailList);
-        return Mono.just(mailList);
+        LOGGER.info("Making http request to list messages api {}", req.getUri().toString());
+        return httpClient.retrieve(req, MailList.class);
+    }
+
+    public Publisher<PayloadDTO> fetchMessagesById(String token, String id) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/" + id)
+                .queryParam("format", "metadata")
+                .queryParam("metadataHeaders", "From")
+                .queryParam("metadataHeaders", "List-Unsubscribe")
+                .queryParam("fields", "payload.headers")
+                .build();
+        HttpRequest<?> req = HttpRequest.GET(uri)
+                .header(HttpHeaders.AUTHORIZATION, token);
+        LOGGER.info("Making http request to get messages api {} ", req.getUri().toString());
+        return httpClient.retrieve(req, PayloadDTO.class);
+    }
+
+    public Publisher<IdCount> fetchIdsAndCount(String token, String from) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
+                .queryParam("labelIds", "INBOX")
+                .queryParam("q", "from:" + from)
+                .build();
+        HttpRequest<?> request = HttpRequest.GET(uri).header(HttpHeaders.AUTHORIZATION, token);
+        LOGGER.info("Making http request to get list api {} ", request.getUri().toString());
+        MailList mailList = httpClient.toBlocking().retrieve(request, MailList.class);
+        return Mono.just(new IdCount(mailList.getMessages().stream().map(MessageList::id).toList(), mailList.getResultSizeEstimate()));
     }
 
     private HttpRequest<?> buildRequest(String token, String from, String nextPageToken) {
@@ -154,7 +175,6 @@ public class GmailHttpClient {
         LOGGER.info("Making http request to message api {} with token {} and full req {}",
                 req.getUri().toString(), req.getHeaders().get("Authorization"), req.getParameters());
         Message message = httpClient.toBlocking().exchange(req).getBody(Message.class).get();
-
         return Mono.just(message);
     }
 
@@ -209,6 +229,7 @@ public class GmailHttpClient {
     public Mono<Void> batchArchiveMessages(String token, String from) {
         return batchModifyMessages(token, from, "removeLabelIds", List.of("\"INBOX\", \"IMPORTANT\", \"UNREAD\""), "batch archive");
     }
+
 
 
 }
