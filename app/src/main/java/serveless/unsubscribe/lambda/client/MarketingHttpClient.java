@@ -18,7 +18,6 @@ public class MarketingHttpClient {
     private final HttpClient httpClient;
     private static final Logger LOGGER = LoggerFactory.getLogger(MarketingHttpClient.class);
 
-
     public MarketingHttpClient(@Client(id = "marketing") HttpClient httpClient) {
         this.httpClient = httpClient;
     }
