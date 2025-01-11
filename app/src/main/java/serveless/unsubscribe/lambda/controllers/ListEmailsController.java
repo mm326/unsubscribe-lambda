@@ -12,7 +12,9 @@ import serveless.unsubscribe.lambda.dto.gmail.IdCount;
 import serveless.unsubscribe.lambda.dto.gmail.MailList;
 import serveless.unsubscribe.lambda.dto.gmail.PayloadDTO;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Controller("/emails")
 
@@ -34,6 +36,14 @@ public class ListEmailsController {
         LOGGER.info("making GET request for list API");
         return gmailHttpClient
                 .fetchMessages(headers.get("Authorization"), nextPageToken);
+    }
+
+    @Get("/spam")
+    @Status(HttpStatus.OK)
+    public Publisher<Void> clearSpam(HttpHeaders headers) {
+        LOGGER.info("making GET request for clearSpam API");
+        return gmailHttpClient
+                .fetchSpamMessages(headers.get("Authorization"));
     }
 
 
@@ -62,18 +72,20 @@ public class ListEmailsController {
 
     @Post("/delete")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Void> batchDelete(HttpHeaders headers,  @QueryValue("ids") List<String> ids) {
+    public Publisher<Void> batchDelete(HttpHeaders headers,  @Body List<String> ids) {
         LOGGER.info("making batch DELETE for messages API");
+        List<String> idList = ids.stream().map(id -> "\"" + id + "\"").collect(Collectors.toList());
         return gmailHttpClient
-                .batchModifyOnIds(headers.get("Authorization"), "addLabelIds", List.of("\"TRASH\",\"BIN\""), "batch delete", ids);
+                .batchModifyOnIds(headers.get("Authorization"), "addLabelIds", List.of("\"TRASH\""), "batch delete", idList);
     }
 
     @Post("/archive")
     @Status(HttpStatus.ACCEPTED)
-    public Publisher<Void> batchArchive(HttpHeaders headers, @QueryValue("ids") List<String> ids) {
+    public Publisher<Void> batchArchive(HttpHeaders headers, @Body List<String> ids) {
         LOGGER.info("making batch ARCHIVE for messages API");
+        List<String> idList = ids.stream().map(id -> "\"" + id + "\"").collect(Collectors.toList());
         return gmailHttpClient
-                .batchModifyOnIds(headers.get("Authorization"), "removeLabelIds", List.of("\"INBOX\", \"IMPORTANT\", \"UNREAD\""), "batch archive", ids);
+                .batchModifyOnIds(headers.get("Authorization"), "removeLabelIds", List.of("\"INBOX\", \"IMPORTANT\", \"UNREAD\""), "batch archive", idList);
     }
 
 }

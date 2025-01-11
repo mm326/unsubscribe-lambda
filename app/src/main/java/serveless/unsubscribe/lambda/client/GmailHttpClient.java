@@ -14,12 +14,12 @@ import serveless.unsubscribe.lambda.dto.gmail.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Singleton
 public class GmailHttpClient {
     private static final Logger LOGGER = LoggerFactory.getLogger(GmailHttpClient.class);
     private final HttpClient httpClient;
-
 
 
     public GmailHttpClient(@Client(id = "gmail") HttpClient httpClient) {
@@ -36,6 +36,18 @@ public class GmailHttpClient {
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making http request to list messages api {}", req.getUri().toString());
         return httpClient.retrieve(req, MailList.class);
+    }
+
+    public Publisher<Void> fetchSpamMessages(String token) {
+        URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages")
+                .queryParam("labelIds", "SPAM")
+                .build();
+        HttpRequest<?> req = HttpRequest.GET(uri)
+                .header(HttpHeaders.AUTHORIZATION, token);
+        LOGGER.info("Making http request to list messages api for spam {}", req.getUri().toString());
+         MailList mailList = httpClient.toBlocking().retrieve(req, MailList.class);
+         List<String> ids = mailList.getMessages().stream().map(MessageList::id).map(id -> "\"" + id + "\"").toList();
+         return batchModifyOnIds(token, "addLabelIds", List.of("\"TRASH\""), "batch delete", ids);
     }
 
     public Publisher<PayloadDTO> fetchMessagesById(String token, String id) {
@@ -65,12 +77,11 @@ public class GmailHttpClient {
 
     public Mono<Void> batchModifyOnIds(String token, String labelOperation, List<String> labelIds, String operationName, List<String> ids) {
         URI uri = UriBuilder.of("https://gmail.googleapis.com/gmail/v1/users/me/messages/batchModify").build();
-
         if (ids.isEmpty()) {
             LOGGER.info("No messages found for the query. Skipping {} operation.", operationName);
             return Mono.empty();
         }
-        String requestBody = "{ \"ids\": [\"" + String.join("\", \"", ids) + "\"], \"" + labelOperation + "\": " + labelIds + " }";
+        String requestBody = "{ \"ids\":" + ids +", \"" + labelOperation + "\": " + labelIds + " }";
         HttpRequest<?> req = HttpRequest.POST(uri, requestBody)
                 .header(HttpHeaders.AUTHORIZATION, token);
         LOGGER.info("Making HTTP request to {} for {} with token and request body: {}", req.getUri().toString(), operationName, requestBody);
@@ -82,6 +93,7 @@ public class GmailHttpClient {
         }
         return Mono.empty();
     }
+
 
 }
 
