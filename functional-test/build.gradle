@@ -13,7 +13,7 @@ dependencies {
     implementation 'io.cucumber:cucumber-java:7.13.0'
     implementation 'io.cucumber:cucumber-junit:7.13.0'
     implementation 'io.cucumber:cucumber-testng:7.20.1'
-    implementation 'org.assertj:assertj-core:3.6.1'
+    implementation 'org.assertj:assertj-core:3.27.7'
     implementation 'io.rest-assured:rest-assured:5.5.0'
     implementation 'org.apache.httpcomponents.client5:httpclient5:5.2'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.0'
