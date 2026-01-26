@@ -23,7 +23,7 @@ dependencies {
     compileOnly('io.projectreactor:reactor-core')
     runtimeOnly("ch.qos.logback:logback-classic")
     testImplementation("io.micronaut:micronaut-http-client-jdk")
-    testImplementation ("org.assertj:assertj-core:3.26.3")
+    testImplementation ("org.assertj:assertj-core:3.27.7")
     runtimeOnly("org.yaml:snakeyaml")
 
 }
