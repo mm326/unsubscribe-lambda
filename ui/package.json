@@ -17,7 +17,7 @@
     "@fortawesome/free-solid-svg-icons": "^6.6.0",
     "@fortawesome/react-fontawesome": "^0.2.2",
     "@react-oauth/google": "^0.12.1",
-    "axios": "^1.7.7",
+    "axios": "^1.13.5",
     "date-fns": "^4.1.0",
     "framer-motion": "^8.3.3",
     "fuse.js": "^7.0.0",
